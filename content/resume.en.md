@@ -73,7 +73,7 @@ description: Cross-platform developer working across mobile, web and backend —
 | ICU Company website — marketing · lead-generation site | 2025.09 – | React 19 · Vite · Firebase Hosting |
 | KoreHalal partner/admin console — web console for operators and partner businesses | 2025.11 – | Flutter Web · GoRouter |
 | KoreHalal user web — the web counterpart of the app | 2026.02 – | React 19 · Zustand · PayPal SDK |
-| KoreHalal backend — serverless API server | 2026.05 – | Laravel 10 · AWS Lambda · Vapor · MySQL |
+| KoreHalal backend — serverless API server | 2026.05 – | Laravel 12 · AWS Lambda · Vapor · MySQL |
 | MarkView — AI image & text trademark search | 2023.03 – 2024.01 | Swift → Flutter · Provider · Firebase |
 | MarkTong — patent-attorney matching iOS app | 2022.11 – 2023.03 | Swift · UIKit · Firebase · MessageKit · Iamport |
 
@@ -93,9 +93,8 @@ description: Cross-platform developer working across mobile, web and backend —
 | [Yeowun](https://apps.joon.is-a.dev/yeowun/) — location-based notes left at places | 2026.01 – | Live | Flutter · Gemini AI · PostGIS · background geofencing |
 | [Gilmok](https://apps.joon.is-a.dev/gilmok/) — offline-first map app | 2026.03 – | Live | Flutter · Drift · Supabase · flutter_map · offline-first |
 | [Pick and Go](https://apps.joon.is-a.dev/pick-and-go/) — random trip courses you can actually reach | 2026.06 – | Live | Flutter · Riverpod · Neon · gamification |
-| [Discard](https://apps.joon.is-a.dev/discard/) — a museum of the things I let go | 2026.10 – | iOS live · Android in review | Flutter · Drift · Neon (Data API · Storage · Functions) · Firebase Auth/App Check · Vision/ML Kit cutouts · home_widget |
-| [Almost](https://apps.joon.is-a.dev/almost/) — a graveyard for things you almost did | 2026.10 – | iOS live · Android in review | Flutter · CustomPainter scenes · Neon (Postgres RLS · triggers · RPC) · Firebase Auth · 4 languages |
-| [Nureongso](https://nureongso.joon.is-a.dev) — elected officials' pledges and public record ([GitHub](https://github.com/teiresias22/nureongso)) | 2026.09 – | Live (web) | Next.js 16 · Supabase · Python public-data pipeline · LLM pledge judging · Vercel |
+| [Discard](https://apps.joon.is-a.dev/discard/) — a museum of the things I let go | 2026.10 – | Live | Flutter · Drift · Neon (Data API · Storage · Functions) · Firebase Auth/App Check · Vision/ML Kit cutouts · home_widget |
+| [Almost](https://apps.joon.is-a.dev/almost/) — a graveyard for things you almost did | 2026.10 – | Live | Flutter · CustomPainter scenes · Neon (Postgres RLS · triggers · RPC) · Firebase Auth · 4 languages |
 | [joon-dev web](https://apps.joon.is-a.dev/) — personal project hub | 2026.07 – | Live | pnpm monorepo · Vite/Next.js · Firebase Hosting · GitHub Actions |
 | [Pulse](https://pulse.joon.is-a.dev) — rewind earthquakes, weather hazards, rocket launches and satellite orbits on a 3D globe ([GitHub](https://github.com/teiresias22/pulse)) | 2026.10 – | Live (web) | React 19 · TypeScript · globe.gl (WebGL) · satellite.js (TLE orbits) · USGS · NASA EONET · NOAA · CelesTrak · iNaturalist · GitHub Pages |
 | Multi-app marketing automation — separate system for promoting my own apps | 2026.04 – | Running | Claude Agent SDK · Supabase pg_cron · Threads/Instagram Graph API · attribution tracking · app metrics collection |
@@ -118,11 +117,11 @@ description: Cross-platform developer working across mobile, web and backend —
 
 ### Backend · infrastructure
 
-- **Laravel 10 · PHP 8.3** — serverless API on AWS Lambda (Laravel Vapor)
+- **Laravel 12 · PHP 8.3** — serverless API on AWS Lambda (Laravel Vapor)
 - **AWS** — Lambda · API Gateway · Aurora/RDS (MySQL) · DynamoDB · SQS · S3 · CloudFront
 - **Node.js 20/22** — Firebase Cloud Functions (PayPal order creation and capture, KML and image proxies, Firestore triggers → Slack alerts)
 - **Neon** · **Drift (SQLite)** — serverless PostgreSQL and offline-first local DB (Gilmok · Discard)
-- **Python** — public API and PDF collection pipelines (httpx · psycopg · pdfplumber) on scheduled GitHub Actions (Nureongso)
+- **Python** — public API and PDF collection pipelines (httpx · psycopg · pdfplumber) on scheduled GitHub Actions
 
 ### DevOps / CI·CD
 
@@ -138,7 +137,7 @@ description: Cross-platform developer working across mobile, web and backend —
 ### AI · analytics
 
 - **LLM judging routines** — a prefilter that only sends the model questions worth asking, plus **server-side re-verification of the model's evidence** (checking that quotes actually appear in the collected text — hallucination detection); on-demand Google Cloud Translation
-- **LLM cross-checking** — two models (Claude · Codex) review the same verdict independently and **only agreements are applied**; a person checks only the disagreements, with precision measured against a gold sample (Nureongso)
+- **LLM cross-checking** — two models (Claude · Codex) review the same verdict independently and **only agreements are applied**; a person checks only the disagreements, with precision measured against a gold sample
 - **Claude API · Google Gemini AI** (badges · recaps, with model fallback when a quota runs out) · **PostHog · GA4 · Microsoft Clarity**
 
 ### Marketing automation (separate system for promoting my own apps)

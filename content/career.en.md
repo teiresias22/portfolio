@@ -22,7 +22,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 | App (iOS · Android) · [App Store](https://apps.apple.com/app/id6736513932) · [Google Play](https://play.google.com/store/apps/details?id=com.korehalal.app) | 2024.08 – present | Sole frontend (rebuilt 2025.01) | Flutter · Dart · Riverpod · Freezed · Firebase · PayPal · PostHog · Microsoft Clarity |
 | Partner/admin console (Flutter Web) | 2025.11 – present | Sole frontend | Flutter Web · Dart · GoRouter · Table Calendar · fl_chart |
 | User web (React) | 2026.02 – present | Sole frontend | React 19 · TypeScript · Zustand · PayPal SDK · i18next · Tailwind CSS 4 · Node.js 22 (Cloud Functions) |
-| Backend (AWS serverless) | 2026.05 – present | Took over, sole operator | PHP 8.3 · Laravel 10 · Laravel Vapor · AWS Lambda · API Gateway · Aurora/RDS (MySQL) · DynamoDB · SQS · S3 · CloudFront · Firebase RTDB · FCM |
+| Backend (AWS serverless) | 2026.05 – present | Took over, sole operator | PHP 8.3 · Laravel 12 · Laravel Vapor · AWS Lambda · API Gateway · Aurora/RDS (MySQL) · DynamoDB · SQS · S3 · CloudFront · Firebase RTDB · FCM |
 
 > **About 3,500 active installs** (peak about 8,000 on Google Play), mainly in **Singapore, Malaysia, Indonesia and Korea** — Arabic RTL and five languages are requirements that come from this market.
 
@@ -52,7 +52,10 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   passwords moved to **argon2id**, with legacy bcrypt hashes verified and then upgraded
 - **Evidence** — **9 community security issues** and **6 IDOR routes** fixed;\
   PHPUnit (681 files) restored as a parallel pre-push gate;\
-  fixing 14 assertions that checked nothing **exposed real defects** they had been hiding
+  fixing 14 assertions that checked nothing **exposed real defects** they had been hiding.\
+  In 2026.11 the main and image servers moved to **Laravel 10 → 12** on the PHP 8.3 runtime,\
+  with **two-factor authentication** (TOTP · recovery codes) for owner and PM accounts, immediate lock-out on deactivation, remote "sign out" and IP-pinned desktop refresh tokens,\
+  and public reviews no longer leak booking UUIDs nor profile PATCH allow mass assignment
 
 ### Removing per-request computation from list responses `server`
 
@@ -159,7 +162,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   and payments are linked to invoices (in foreign-currency amounts) to compute **outstanding and billing status per invoice**
 - **Evidence** — The console's arrangement screen bundles quote documents, invoice history, re-download, issue and void, and gained four arrangement states, free-cancellation deadlines, supplier deposits, on-site contacts and arrangement-only items not in the quote.\
   A **tour operations board** replaces the sheet (guides, vehicles, hotels, restaurants and deadline warnings per group over overlapping dates, plus payment status and the latest invoice number), alongside a client list;\
-  the quote builder grew per-day itinerary lists, per-item margins, a PDF currency choice (KRW · USD · EUR · SGD) and a rate-sheet import command (`travel:import-rate-sheet`)
+  the quote builder grew per-day itinerary lists, per-item margins, a PDF currency choice (KRW · USD · EUR · SGD) and a rate-sheet import command (`travel:import-rate-sheet`).\
+  Then a **quote history** that keeps a copy of the body on every save (unchanged saves are not recorded; old versions open read-only and can be restored or copied into a new quote),\
+  and "special items" outside the rate sheets priced per person or as a fixed amount (grouped by city and name, then promotable to a course)
 
 ### Halal map · place directory pipeline `server` `web` `app` `console`
 
@@ -172,7 +177,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Failures are **isolated per keyword** and truncated runs are posted to Slack as **"stopped"**\
   — reading as "covered everything" is more dangerous than the cap itself
 - **Evidence** — App and web maps now use our own **public Place DB API** (KML fallback),\
-  and "nearby products" clicks on a place page measure **map → booking conversion**
+  and "nearby products" clicks on a place page measure **map → booking conversion**.\
+  In 2026.11 the discovery, suspected-closure and match-failure reviews that ran in Notion moved to our own review queue (`place_discoveries`) and a console "Halal map review" screen, with the Notion history migrated
 
 ### Location Information Act, Article 16 compliance `server` `console`
 
@@ -221,7 +227,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   quoted replies join the quoted message's inquiry, and another quote from the same number can be **split into a new inquiry from a chosen message**;\
   the ICU website's contact and FIT forms moved into the inbox and the old Firebase Functions inquiry path was deleted. Per-person read state, a received-account filter and the cs@ mailbox were added.\
   In 2026.11 server 5xx errors, failed scheduled/queue jobs and deploy records were gathered into a **"server log" source** in the inbox (once per fingerprint every 5 minutes, excluded from AI classification),\
-  and the list, detail, badges and desktop notifications are filtered by **per-source access**
+  and the list, detail, badges and desktop notifications are filtered by **per-source access**.\
+  A status history (`inquiry_status_logs`, backfilled for existing inquiries) feeds an **inquiry overview** tab (stage funnel, longest-waiting inquiries, per-assignee table) and a drag-and-drop status board,\
+  plus "mark all read" for the current filter; webmail replies without reply headers join the latest inquiry from the same sender with the same subject within 30 days
 
 ### Patent applications (2026.10)
 
@@ -234,11 +242,12 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 ### Other work
 
 - `console` three-role permissions for Provider · Place Provider · Admin (set-based `roles[]` checks, rebuilt as a department → ability table in 2026.10), `web` one-way MVVM layering (pages → viewmodels → repositories → api → stores)
-- Coupons, group departures, date-range exceptions (holiday closures, special prices) and add-on options; real-time airport board, prayer times and Qibla correction; on-demand translation, contribution badges and a recommendation engine (Final Score)
-- Halal barcode scanner — on-device OCR (Vision / ML Kit) + a local HACCP mirror and a three-level verdict engine (a related verdict method is under patent application)
+- Coupons, group departures, date-range exceptions (holiday closures, special prices, temporary openings), recurring closures (every other week, Nth week of the month, fixed dates — enforced by the server at booking time) and add-on options; real-time airport board, prayer times and Qibla correction; on-demand translation, contribution badges and a recommendation engine (Final Score)
+- Halal barcode scanner — on-device OCR (Vision / ML Kit) + a local HACCP mirror and a three-level verdict engine (a related verdict method is under patent application); ingredient review and non-Korean product checks moved from a Notion queue to a console "Halal scanner review" screen with an approval impact preview (2026.11)
 - 5 languages plus Arabic RTL, 293 hard-coded strings localized, 100 icon-only controls made accessible, SEO · GEO (JSON-LD · `llms.txt`)
 - Analytics dashboard (8 calls → 1 aggregate endpoint, GA4 · Clarity compared side by side), PostHog · Clarity · GA4 payment-funnel tracking (booking and delivery order uuids masked out of URL properties)
-- `console` internal desktop app (Flutter macOS) — tray badge and OS notifications from a 30-second pulse, with a Developer ID–signed, notarized DMG 1.0.0 shipped from a dedicated download Hosting site (2026.11)
+- `console` internal desktop app (Flutter macOS) — tray badge and OS notifications from a 30-second pulse, with a Developer ID–signed, notarized DMG 1.0.0 shipped from a dedicated download Hosting site (2026.11),\
+  then a self-signed Windows MSIX (served from Cloud Storage because Hosting's brotli compression stalled App Installer), with operations (admin) screens desktop-only and the web left as the partner console
 - Travel quote builder (price snapshots · PDF · arrangement checks and deposit, interim and balance payment records), segmented push campaigns (900-second CLI dispatch), blog draft pipeline (only a human publishes)
 - App stability (Korean IME duplicate-character bug → `reactive_forms` rewrite, Crashlytics non-fatal demotion, login tokens moved to device-only secure storage, a fatal crash from closing the PayPal sheet twice), Flutter 3.47 · Kotlin 2.3 · R8, deploy guards and multi-channel Slack alerts,\
   and **upload scripts** for TestFlight (App Store Connect API key) and Google Play (fastlane supply)
@@ -371,7 +380,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 
 # 🌟 Personal projects (solo)
 
-> Planning, design, development and release all done alone. **7 apps are live on the App Store and Google Play** (Discard and Almost are out on iOS, with Android in review). I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. The marketing automation that promotes the apps is listed separately at the end.
+> Planning, design, development and release all done alone. **7 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. The marketing automation that promotes the apps is listed separately at the end.
 
 ---
 
@@ -508,7 +517,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 | Item | Details |
 | --- | --- |
 | Period | 2026.10 – present |
-| Platform | iOS (live) · Android (in review) · Flutter · [App Store](https://apps.apple.com/app/id6819698341) · [Website](https://apps.joon.is-a.dev/discard/) |
+| Platform | iOS · Android (Flutter, live) · [App Store](https://apps.apple.com/app/id6819698341) · [Google Play](https://play.google.com/store/apps/details?id=com.joondev.discard) · [Website](https://apps.joon.is-a.dev/discard/) |
 | Main tech | Flutter · Riverpod · go_router · Drift (SQLite) · Neon (Data API · Storage · Functions) · Firebase (Auth · App Check · Analytics · Crashlytics · Remote Config) · Apple Vision / ML Kit · home_widget |
 
 > Records what you throw away like numbered museum exhibits and shows your buying and owning patterns
@@ -532,7 +541,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 | Item | Details |
 | --- | --- |
 | Period | 2026.10 – present |
-| Platform | iOS (live) · Android (in review) · Flutter · [App Store](https://apps.apple.com/app/id6820918569) · [Website](https://apps.joon.is-a.dev/almost/) |
+| Platform | iOS · Android (Flutter, live) · [App Store](https://apps.apple.com/app/id6820918569) · [Google Play](https://play.google.com/store/apps/details?id=com.joondev.almost) · [Website](https://apps.joon.is-a.dev/almost/) |
 | Main tech | Flutter · Riverpod · go_router · CustomPainter · Neon (Postgres · Data API) · Firebase (Auth · Analytics · Crashlytics · Remote Config) · flutter_local_notifications |
 
 > Write down what you want to do and it checks in when it's time; finished goals become flowers in a garden, abandoned ones a gravestone in a cemetery

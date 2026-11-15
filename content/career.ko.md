@@ -23,7 +23,7 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
 | 앱 (iOS · Android) · [App Store](https://apps.apple.com/app/id6736513932) · [Google Play](https://play.google.com/store/apps/details?id=com.korehalal.app) | 2024.08 ~ 현재 | 프론트 단독 (2025.01 재구축) | Flutter · Dart · Riverpod · Freezed · Firebase · PayPal · PostHog · Microsoft Clarity |
 | 관리자/파트너 콘솔 (Flutter Web) | 2025.11 ~ 현재 | 프론트 단독 | Flutter Web · Dart · GoRouter · Table Calendar · fl_chart |
 | 사용자 웹 (React) | 2026.02 ~ 현재 | 프론트 단독 | React 19 · TypeScript · Zustand · PayPal SDK · i18next · Tailwind CSS 4 · Node.js 22 (Cloud Functions) |
-| 백엔드 (AWS 서버리스) | 2026.05 ~ 현재 | 인수 후 단독 운영 | PHP 8.3 · Laravel 10 · Laravel Vapor · AWS Lambda · API Gateway · Aurora/RDS (MySQL) · DynamoDB · SQS · S3 · CloudFront · Firebase RTDB · FCM |
+| 백엔드 (AWS 서버리스) | 2026.05 ~ 현재 | 인수 후 단독 운영 | PHP 8.3 · Laravel 12 · Laravel Vapor · AWS Lambda · API Gateway · Aurora/RDS (MySQL) · DynamoDB · SQS · S3 · CloudFront · Firebase RTDB · FCM |
 
 > **싱가포르 · 말레이시아 · 인도네시아 · 한국** 중심으로 앱 **약 3,500명 설치 유지**(누적 최대 약 8,000명, Google Play 기준) — 아랍어 RTL · 5개 언어 대응은 이 시장 분포에서 나온 요구사항입니다.
 
@@ -52,7 +52,10 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
   비밀번호는 argon2id로 전환하되 레거시 bcrypt는 검증 후 승격
 - **Evidence** — 커뮤니티 보안 감사 9건 · **IDOR 6곳 수정**,\
   PHPUnit 681개 파일 병렬 실행 + **pre-push 게이트 복구**,\
-  아무것도 검증하지 않던 단언 14곳을 고치자 가려져 있던 **실제 결함이 드러남**
+  아무것도 검증하지 않던 단언 14곳을 고치자 가려져 있던 **실제 결함이 드러남**.\
+  2026.11 메인 · 이미지 서버를 **Laravel 10 → 12** · PHP 8.3 런타임으로 올리고,\
+  대표 · PM 계정 **2단계 인증**(TOTP · 복구 코드) · 비활성화 즉시 차단 · 원격 「접속 끊기」 · 데스크톱 refresh 토큰 IP 고정,\
+  공개 리뷰의 예약 UUID 노출 · 프로필 PATCH 대량 할당을 막음
 
 ### 목록 응답의 실시간 연산 제거 `서버`
 
@@ -159,7 +162,9 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
   입금은 인보이스에 연결해(외화 금액) **인보이스별 미수 · 청구 상태**를 계산
 - **Evidence** — 콘솔 수배 화면에 견적서 · 인보이스 기록 · 다시 받기 · 발행 · 무효를 묶고, 수배 상태 4종 · 무료 취소 기한 · 업체 예약금 · 현장 담당자 · 견적에 없는 수배 전용 항목을 더함.\
   시트를 대신하는 **투어 운영 표**(기간이 겹치는 단체별 가이드 · 차량 · 호텔 · 식당 · 기한 경고, 입금 상태 · 최근 인보이스 번호)와 거래처 명단을 붙이고,\
-  견적 빌더는 하루 일정 목록 · 항목별 마진 · PDF 통화 선택(KRW · USD · EUR · SGD) · 단가 시트 가져오기 명령(`travel:import-rate-sheet`)으로 확장
+  견적 빌더는 하루 일정 목록 · 항목별 마진 · PDF 통화 선택(KRW · USD · EUR · SGD) · 단가 시트 가져오기 명령(`travel:import-rate-sheet`)으로 확장.\
+  이어서 저장할 때마다 본문 사본을 남기는 **견적 히스토리**(바뀐 게 없으면 기록하지 않음 · 옛 버전은 읽기 전용으로 보고 복원 · 그 버전으로 새 견적)와\
+  단가표 밖 일정을 1인 · 고정 금액으로 넣는 「특별 일정」(도시 · 이름별 모아 보기 → 코스로 등록)을 더함
 
 ### 할랄맵 · 장소 디렉토리 파이프라인 `서버` `웹` `앱` `콘솔`
 
@@ -172,7 +177,8 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
   실패는 **키워드 단위로 격리**하고 잘린 런은 Slack에 「중단됨」으로 표기\
   — 「다 훑었다」로 읽히는 게 상한보다 위험하기 때문
 - **Evidence** — 앱 · 웹 지도를 **자체 Place DB 공개 API**로 대체(KML 폴백),\
-  지점 상세 «근처 상품» 클릭으로 **지도 → 예약 전환**을 계측
+  지점 상세 «근처 상품» 클릭으로 **지도 → 예약 전환**을 계측.\
+  2026.11 Notion에서 하던 발굴 · 폐업의심 · 매칭실패 검토를 자체 검토 큐(`place_discoveries`)와 콘솔 «할랄맵 검토» 화면으로 옮기고 Notion 이력을 이관
 
 ### 위치정보법 제16조 대응 `서버` `콘솔`
 
@@ -222,7 +228,9 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
   인용 답장은 인용한 메시지의 문의로 · 같은 번호의 다른 견적 건은 **고른 메시지부터 새 문의로 분리**,\
   ICU 웹사이트 연락처 · FIT 폼도 통합 문의함으로 옮겨 Firebase Functions 문의 경로를 삭제. 사람별 읽음 · 받은 계정 필터 · cs@ 메일함 추가.\
   2026.11 서버 5xx · 스케줄/큐 잡 실패 · 배포 기록을 문의함 **«서버 로그» 출처**로 모으고(같은 fingerprint는 5분에 한 번, AI 분류 제외),\
-  목록 · 상세 · 배지 · 데스크톱 알림을 **출처별 열람 권한**으로 거름
+  목록 · 상세 · 배지 · 데스크톱 알림을 **출처별 열람 권한**으로 거름.\
+  상태 이력(`inquiry_status_logs`, 기존 문의 백필)을 쌓아 단계 퍼널 · 오래 기다린 문의 · 담당자 표를 보여 주는 **문의 현황** 탭과 끌어 놓는 상태 보드를 붙이고,\
+  지금 필터 그대로의 «모두 읽음», 답장 헤더가 없는 웹메일 회신은 같은 보낸 사람 · 같은 제목의 최근 30일 문의에 이어 붙임
 
 ### 특허 출원 (2026.10)
 
@@ -235,11 +243,12 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
 ### 그 밖의 작업
 
 - `콘솔` Provider · Place Provider · Admin 3-Role 권한 구조(`roles[]` 집합 판정, 2026.10 부서 → ability 표로 재구성), `웹` MVVM 단방향 레이어링(pages → viewmodels → repositories → api → stores)
-- 쿠폰 · 그룹 출발 예약 · 기간 예외(연휴 마감 · 특별가) · 선택 옵션, 공항 실시간 보드 · 기도시간 · Qibla 보정, 온디맨드 번역 · 기여 뱃지 · 추천 엔진(Final Score)
-- 할랄 바코드 스캐너 — 온디바이스 OCR(Vision / ML Kit) + HACCP 로컬 미러 · 3단계 판정 엔진(관련 판정 방법 특허 출원)
+- 쿠폰 · 그룹 출발 예약 · 기간 예외(연휴 마감 · 특별가 · 임시 영업) · 반복 휴무(격주 · 매월 N번째 주 · 매월 날짜, 예약 생성에서 서버가 강제) · 선택 옵션, 공항 실시간 보드 · 기도시간 · Qibla 보정, 온디맨드 번역 · 기여 뱃지 · 추천 엔진(Final Score)
+- 할랄 바코드 스캐너 — 온디바이스 OCR(Vision / ML Kit) + HACCP 로컬 미러 · 3단계 판정 엔진(관련 판정 방법 특허 출원), 성분 검토 · 비한국 제품 검수를 Notion 큐에서 콘솔 «할랄 스캐너 검토»(승인 영향 미리보기)로 이관(2026.11)
 - 5개 언어 + 아랍어 RTL, 하드코딩 문구 293곳 다국어화, 아이콘 전용 컨트롤 100곳 접근성 보강, SEO · GEO(JSON-LD · `llms.txt`)
 - 분석 대시보드(8개 호출 → 1개 집계 엔드포인트, GA4 · Clarity 외부 지표 대조), PostHog · Clarity · GA4 결제 퍼널 계측(예약 · 배달 주문 uuid는 URL 속성에서 마스킹)
-- `콘솔` 사내 데스크톱 앱(Flutter macOS) — 30초 pulse로 트레이 배지 · OS 알림, Developer ID 서명 · 공증 DMG 1.0.0을 다운로드 전용 Hosting 사이트로 배포(2026.11)
+- `콘솔` 사내 데스크톱 앱(Flutter macOS) — 30초 pulse로 트레이 배지 · OS 알림, Developer ID 서명 · 공증 DMG 1.0.0을 다운로드 전용 Hosting 사이트로 배포(2026.11),\
+  이어서 Windows MSIX(자체 서명 — Hosting의 brotli 압축이 App Installer 설치를 멈춰 Cloud Storage로 배포)를 더하고 운영(admin) 화면은 데스크톱 앱 전용 · 웹은 파트너 콘솔만으로 나눔
 - 여행 견적 빌더(단가 스냅샷 · PDF · 수배 체크와 착수금 · 중도금 · 잔금 입금 기록), 세그먼트 푸시 캠페인(900초 CLI 발송), 블로그 초안 파이프라인(발행은 사람만)
 - 앱 안정성(한글 IME 중복 버그 → `reactive_forms` 교체, Crashlytics 비치명적 강등, 로그인 토큰을 기기 전용 보안 저장소로 이관, PayPal 결제창 이중 닫기 fatal 수정), Flutter 3.47 · Kotlin 2.3 · R8, 배포 가드 · Slack 다채널 알림,\
   TestFlight(App Store Connect API 키) · Google Play(fastlane supply) **업로드 스크립트**
@@ -372,7 +381,7 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
 
 # 🌟 개인 프로젝트 (1인 개발)
 
-> 기획 · 설계 · 디자인 · 개발 · 배포를 1인으로 진행했습니다. 현재 **7개 앱이 App Store · Play Store에서 실서비스 중**입니다(Discard · Almost는 iOS 출시, Android 심사 중). 앱 수보다 **여러 앱을 혼자서도 유지 가능한 상태로 묶는 것**에 무게를 둡니다 — 랜딩 · 약관은 `joon-dev` 모노레포에서 자동 생성 · 배포, 배포는 태그 푸시 한 번으로 iOS · Android 동시 출시, 스토어 스크린샷 · App Store 헤더 · Play 그래픽 · 미리보기 영상은 언어별 데모 데이터로 4개 언어(ko · en · es · ja)를 스크립트로 생성. 앱 홍보용 마케팅 자동화는 마지막 항목에 별도로 정리했습니다.
+> 기획 · 설계 · 디자인 · 개발 · 배포를 1인으로 진행했습니다. 현재 **7개 앱이 App Store · Play Store에서 실서비스 중**입니다. 앱 수보다 **여러 앱을 혼자서도 유지 가능한 상태로 묶는 것**에 무게를 둡니다 — 랜딩 · 약관은 `joon-dev` 모노레포에서 자동 생성 · 배포, 배포는 태그 푸시 한 번으로 iOS · Android 동시 출시, 스토어 스크린샷 · App Store 헤더 · Play 그래픽 · 미리보기 영상은 언어별 데모 데이터로 4개 언어(ko · en · es · ja)를 스크립트로 생성. 앱 홍보용 마케팅 자동화는 마지막 항목에 별도로 정리했습니다.
 
 ---
 
@@ -516,7 +525,7 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
 | 항목 | 내용 |
 | --- | --- |
 | 기간 | 2026.10 ~ 현재 |
-| 플랫폼 | iOS (출시) · Android (심사 중) · Flutter · [App Store](https://apps.apple.com/app/id6819698341) · [소개 페이지](https://apps.joon.is-a.dev/discard/) |
+| 플랫폼 | iOS · Android (Flutter, 실서비스 중) · [App Store](https://apps.apple.com/app/id6819698341) · [Google Play](https://play.google.com/store/apps/details?id=com.joondev.discard) · [소개 페이지](https://apps.joon.is-a.dev/discard/) |
 | 주요 기술 | Flutter · Riverpod · go_router · Drift (SQLite) · Neon (Data API · Storage · Functions) · Firebase (Auth · App Check · Analytics · Crashlytics · Remote Config) · Apple Vision / ML Kit · home_widget |
 
 > 버린 물건을 번호 붙은 전시품처럼 기록해 나의 소비 · 소유 패턴을 보여주는 앱
@@ -542,7 +551,7 @@ notion: 363a3015-22b8-81df-acde-dadc28a0814d
 | 항목 | 내용 |
 | --- | --- |
 | 기간 | 2026.10 ~ 현재 |
-| 플랫폼 | iOS (출시) · Android (심사 중) · Flutter · [App Store](https://apps.apple.com/app/id6820918569) · [소개 페이지](https://apps.joon.is-a.dev/almost/) |
+| 플랫폼 | iOS · Android (Flutter, 실서비스 중) · [App Store](https://apps.apple.com/app/id6820918569) · [Google Play](https://play.google.com/store/apps/details?id=com.joondev.almost) · [소개 페이지](https://apps.joon.is-a.dev/almost/) |
 | 주요 기술 | Flutter · Riverpod · go_router · CustomPainter · Neon (Postgres · Data API) · Firebase (Auth · Analytics · Crashlytics · Remote Config) · flutter_local_notifications |
 
 > 하고 싶은 일을 적어 두면 때가 되어 물어보고, 해낸 일은 꽃밭에 · 그만둔 일은 묘지에 남기는 앱

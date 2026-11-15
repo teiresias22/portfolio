@@ -88,7 +88,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 | ICU Company 웹사이트 — 마케팅 · 리드젠 사이트 | 2025.09 ~ | React 19 · Vite · Firebase Hosting |
 | KoreHalal 관리자/파트너 콘솔 — 운영 · 입점 업체용 웹 콘솔 | 2025.11 ~ | Flutter Web · GoRouter |
 | KoreHalal 사용자 웹 — 앱과 짝을 이루는 사용자용 웹 | 2026.02 ~ | React 19 · Zustand · PayPal SDK |
-| KoreHalal 백엔드 — 서버리스 API 서버 | 2026.05 ~ | Laravel 10 · AWS Lambda · Vapor · MySQL |
+| KoreHalal 백엔드 — 서버리스 API 서버 | 2026.05 ~ | Laravel 12 · AWS Lambda · Vapor · MySQL |
 | MarkView — AI 기반 이미지 & 텍스트 상표 검색 | 2023.03 ~ 2024.01 | Swift → Flutter · Provider · Firebase |
 | MarkTong (마크통) — 변리사 매칭 플랫폼 iOS 앱 | 2022.11 ~ 2023.03 | Swift · UIKit · Firebase · MessageKit · 아임포트 |
 
@@ -108,9 +108,8 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 | [여운 (Yeowun)](https://apps.joon.is-a.dev/yeowun/) — 장소에 남기는 위치 기반 기록 앱 | 2026.01 ~ | 실서비스 | Flutter · Gemini AI · PostGIS · 백그라운드 지오펜싱 |
 | [길목 (Gilmok)](https://apps.joon.is-a.dev/gilmok/) — 오프라인 우선 지도 앱 | 2026.03 ~ | 실서비스 | Flutter · Drift · Supabase · flutter_map · 오프라인 우선 |
 | [Pick and Go](https://apps.joon.is-a.dev/pick-and-go/) — 갈 수 있는 랜덤 여행 코스 뽑기 앱 | 2026.06 ~ | 실서비스 | Flutter · Riverpod · Neon · Gamification |
-| [Discard](https://apps.joon.is-a.dev/discard/) — 내가 버린 것들의 박물관 | 2026.10 ~ | iOS 출시 · Android 심사 중 | Flutter · Drift · Neon (Data API · Storage · Functions) · Firebase Auth/App Check · Vision/ML Kit 누끼 · home_widget |
-| [Almost](https://apps.joon.is-a.dev/almost/) — 하려다 만 것들의 묘지 | 2026.10 ~ | iOS 출시 · Android 심사 중 | Flutter · CustomPainter 장면 렌더링 · Neon (Postgres RLS · 트리거 · RPC) · Firebase Auth · 4개 언어 |
-| [누렁소검은소](https://nureongso.joon.is-a.dev) — 선출직 공약 · 의정활동 공개 기록 ([GitHub](https://github.com/teiresias22/nureongso)) | 2026.09 ~ | 운영 중 (웹) | Next.js 16 · Supabase · Python 공공데이터 수집 파이프라인 · LLM 공약 판정 · Vercel |
+| [Discard](https://apps.joon.is-a.dev/discard/) — 내가 버린 것들의 박물관 | 2026.10 ~ | 실서비스 | Flutter · Drift · Neon (Data API · Storage · Functions) · Firebase Auth/App Check · Vision/ML Kit 누끼 · home_widget |
+| [Almost](https://apps.joon.is-a.dev/almost/) — 하려다 만 것들의 묘지 | 2026.10 ~ | 실서비스 | Flutter · CustomPainter 장면 렌더링 · Neon (Postgres RLS · 트리거 · RPC) · Firebase Auth · 4개 언어 |
 | [joon-dev 웹](https://apps.joon.is-a.dev/) — 개인 프로젝트 허브 | 2026.07 ~ | 운영 중 | pnpm 모노레포 · Vite/Next.js · Firebase Hosting · GitHub Actions |
 | [Pulse](https://pulse.joon.is-a.dev) — 지진 · 기상 재해 · 로켓 발사 · 위성 궤도를 3D 지구본에서 되감아 보는 웹 ([GitHub](https://github.com/teiresias22/pulse)) | 2026.10 ~ | 운영 중 (웹) | React 19 · TypeScript · globe.gl(WebGL) · satellite.js(TLE 궤도 계산) · USGS · NASA EONET · NOAA · CelesTrak · iNaturalist · GitHub Pages |
 | 멀티앱 마케팅 자동화 — 자체 앱 홍보용 별도 시스템 | 2026.04 ~ | 운영 중 | Claude Agent SDK · Supabase pg_cron · Threads/Instagram Graph API · 어트리뷰션 계측 · 앱 지표 수집 |
@@ -133,11 +132,11 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 
 ### 백엔드 · 인프라
 
-- **Laravel 10 · PHP 8.3** — AWS Lambda 서버리스 API (Laravel Vapor)
+- **Laravel 12 · PHP 8.3** — AWS Lambda 서버리스 API (Laravel Vapor)
 - **AWS** — Lambda · API Gateway · Aurora/RDS(MySQL) · DynamoDB · SQS · S3 · CloudFront
 - **Node.js 20/22** — Firebase Cloud Functions 서버 코드 (PayPal 주문 생성 · 결제 승인, KML · 이미지 프록시, Firestore 트리거 → Slack 알림)
 - **Neon** · **Drift(SQLite)** — 서버리스 PostgreSQL · 오프라인 우선 로컬 DB (길목 · Discard)
-- **Python** — 공공 API · PDF 수집 파이프라인(httpx · psycopg · pdfplumber)과 GitHub Actions 정기 수집 (누렁소검은소)
+- **Python** — 공공 API · PDF 수집 파이프라인(httpx · psycopg · pdfplumber)과 GitHub Actions 정기 수집
 
 ### DevOps / CI·CD
 
@@ -153,7 +152,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 ### AI · 분석
 
 - **LLM 판정 루틴 설계** — 모델에게 물을 것만 골라 넘기는 프리필터 + **모델이 낸 근거를 서버가 재검증**하는 구조(인용문이 실제 수집 본문에 있는지 대조 — 환각 검출), Google Cloud Translation 온디맨드 번역
-- **LLM 교차 검수** — 두 모델(Claude · Codex)이 같은 판정을 따로 보고 **합의한 것만 반영**, 갈린 것만 사람이 확인 · 정답 표본으로 정밀도 측정(누렁소검은소)
+- **LLM 교차 검수** — 두 모델(Claude · Codex)이 같은 판정을 따로 보고 **합의한 것만 반영**, 갈린 것만 사람이 확인 · 정답 표본으로 정밀도 측정
 - **Claude API · Google Gemini AI**(배지 · 회고 생성, 한도 소진 시 모델 폴백) · **PostHog · GA4 · Microsoft Clarity**
 
 ### 마케팅 자동화 (자체 앱 홍보용 별도 시스템)

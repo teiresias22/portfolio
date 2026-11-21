@@ -88,6 +88,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 | ICU Company 웹사이트 — 마케팅 · 리드젠 사이트 | 2025.09 ~ | React 19 · Vite · Firebase Hosting |
 | KoreHalal 관리자/파트너 콘솔 — 운영 · 입점 업체용 웹 콘솔 | 2025.11 ~ | Flutter Web · GoRouter |
 | KoreHalal 사용자 웹 — 앱과 짝을 이루는 사용자용 웹 | 2026.02 ~ | React 19 · Zustand · PayPal SDK |
+| [Korehalal Village](https://village.korehalal.com) — 한국 명소 3D 웹 공간 | 2026.11 ~ | three.js · Firebase RTDB · Cloudflare Pages |
 | KoreHalal 백엔드 — 서버리스 API 서버 | 2026.05 ~ | Laravel 12 · AWS Lambda · Vapor · MySQL |
 | MarkView — AI 기반 이미지 & 텍스트 상표 검색 | 2023.03 ~ 2024.01 | Swift → Flutter · Provider · Firebase |
 | MarkTong (마크통) — 변리사 매칭 플랫폼 iOS 앱 | 2022.11 ~ 2023.03 | Swift · UIKit · Firebase · MessageKit · 아임포트 |

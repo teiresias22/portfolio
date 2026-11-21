@@ -73,6 +73,7 @@ description: Cross-platform developer working across mobile, web and backend —
 | ICU Company website — marketing · lead-generation site | 2025.09 – | React 19 · Vite · Firebase Hosting |
 | KoreHalal partner/admin console — web console for operators and partner businesses | 2025.11 – | Flutter Web · GoRouter |
 | KoreHalal user web — the web counterpart of the app | 2026.02 – | React 19 · Zustand · PayPal SDK |
+| [Korehalal Village](https://village.korehalal.com) — a 3D web space of Korean landmarks | 2026.11 – | three.js · Firebase RTDB · Cloudflare Pages |
 | KoreHalal backend — serverless API server | 2026.05 – | Laravel 12 · AWS Lambda · Vapor · MySQL |
 | MarkView — AI image & text trademark search | 2023.03 – 2024.01 | Swift → Flutter · Provider · Firebase |
 | MarkTong — patent-attorney matching iOS app | 2022.11 – 2023.03 | Swift · UIKit · Firebase · MessageKit · Iamport |

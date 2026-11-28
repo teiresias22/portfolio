@@ -69,6 +69,22 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — `withCount` aggregation that ran on every response was **removed**, including from other call sites;\
   less computation is directly **lower Lambda cost**
 
+### Cutting AWS infrastructure cost (2026.11) `server`
+
+- **Problem** — Before the handover (2025.11 – 2026.04) AWS cost averaged **about $417 a month** (Cost Explorer, VAT included)\
+  — the legacy servers (EC2 · ALB) and an old Aurora DB were still running **alongside** the new RDS
+- **Engineering Challenge** — The serverless parts the code uses cost almost nothing; what remained was **fixed infrastructure** that no code optimization could shrink.\
+  The end of MySQL 8.0 standard support added an **extended-support fee**, and production DB work had to happen without downtime or app config changes
+- **Design Decision** — After moving the data (2026.05) and the domain (2026.06), the legacy stack was **torn down entirely**.\
+  The extended-support fee was ended by **upgrading the production DB to MySQL 8.4**.\
+  RDS storage cannot be shrunk by "modify", so a smaller DB was built with **RDS Blue/Green**, kept in sync by replication, then swapped in\
+  — the endpoint stays the same, so **no app config changed**; staging went first, then production
+- **Evidence** — Tearing down the legacy stack brought the bill to **$131 a month** in 2026.07 (about a third).\
+  The extended-support fee of about $178 a month in 2026.08 – 10 (about $583 over three months) ended with the 2026.11 upgrade,\
+  followed by releasing 4 unused Elastic IPs, deleting a WAF Web ACL with zero associations, shrinking production DB storage **100GB → 20GB** (34-second switchover, about 3 minutes on the maintenance page),\
+  moving the staging DB from t3.micro 50GB to t4g.micro 20GB and deleting 6 old manual snapshots.\
+  From December the bill is **expected at about $81 a month** (not yet measured) — **about 81% lower** than before the handover, expected
+
 ### Image upload — switching to direct S3 upload `server` `app` `console` `web`
 
 - **Problem** — Photos passed through a **proxy image server** as multipart uploads,\
@@ -167,7 +183,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Then a **quote history** that keeps a copy of the body on every save (unchanged saves are not recorded; old versions open read-only and can be restored or copied into a new quote),\
   and "special items" outside the rate sheets priced per person or as a fixed amount (grouped by city and name, then promotable to a course).\
   Each quote line can be marked "VAT excluded" (the server adds VAT to the pre-tax amount when computing cost), hotel rooms and breakfast carry their own VAT/service charge, **staff accommodation margin is split out**,\
-  and quotes with taxes switched on are blocked from product registration and resync (2026.11)
+  and quotes with taxes switched on are blocked from product registration and resync (2026.11).\
+  Quote documents can be **issued in parts**, choosing which of lodging, meals, transport, tours and options to include (a part suffix on the number and its own revision; invoices only from the full quote),\
+  and the inquiry detail shows its linked quotes' status, amount and document number, with "make a revision" to carry on (desktop 0.0.7)
 
 ### Korehalal Village — a 3D web space of Korean landmarks (2026.11) `server` `console` `app` `web`
 

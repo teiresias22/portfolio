@@ -11,7 +11,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 
 **Flutter · React · Laravel · AWS · Firebase** | 2024.08 – present
 
-> I am the **one person responsible for the app, partner/admin console, user web and backend API** of **KoreHalal**, a service for Muslim travelers. The team started as frontend 1 · backend 1 · designer 1 and was reorganized into **developer 1 · designer 1**; I took over the backend then and now **own the whole stack**. A feature ships through the server schema and API and all three client UIs in one cycle — after an incident where a change landed on one side only and devices behaved differently, I **wrote "client parity" into the repo conventions**. Since the second half of 2026 I also build **internal sales and operations tools** such as overseas travel-agency discovery, travel quotes and a unified inquiry inbox, and I am a **co-inventor on two patent applications** that came out of the service: halal verdicts and culture-aware search.
+> I am the **one person responsible for the app, partner/admin console, user web and backend API** of **KoreHalal**, a service for Muslim travelers. The team started as frontend 1 · backend 1 · designer 1 and was reorganized into **developer 1 · designer 1**; I took over the backend then and now **own the whole stack**. A feature ships through the server schema and API and all three client UIs in one cycle — after an incident where a change landed on one side only and devices behaved differently, I **wrote "client parity" into the repo conventions**. Since the second half of 2026 I also build **internal sales and operations tools** (overseas travel-agency discovery, quotes, a unified inquiry inbox, internal desktop and mobile apps) and **travel content that brings in search traffic** (the 3D Village, a weekend feed, filming locations and seasonal forecasts), and I am a **co-inventor on two patent applications** that came out of the service: halal verdicts and culture-aware search.
 
 ---
 
@@ -21,13 +21,14 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 | --- | --- | --- | --- |
 | App (iOS · Android) · [App Store](https://apps.apple.com/app/id6736513932) · [Google Play](https://play.google.com/store/apps/details?id=com.korehalal.app) | 2024.08 – present | Sole frontend (rebuilt 2025.01) | Flutter · Dart · Riverpod · Freezed · Firebase · PayPal · PostHog · Microsoft Clarity |
 | Partner/admin console (Flutter Web) | 2025.11 – present | Sole frontend | Flutter Web · Dart · GoRouter · Table Calendar · fl_chart |
+| Internal operations apps (macOS · Windows · iOS · Android) | 2026.11 – present | Sole developer | Flutter · Firebase App Distribution · FCM · MSIX |
 | User web (React) | 2026.02 – present | Sole frontend | React 19 · TypeScript · Zustand · PayPal SDK · i18next · Tailwind CSS 4 · Node.js 22 (Cloud Functions) |
 | 3D web space Village · [Website](https://village.korehalal.com) | 2026.11 – present | Sole developer | Vite · three.js · Blender (Python) · Firebase RTDB (REST) · App Check · Cloudflare Pages · PostHog · GA4 |
 | Backend (AWS serverless) | 2026.05 – present | Took over, sole operator | PHP 8.3 · Laravel 12 · Laravel Vapor · AWS Lambda · API Gateway · Aurora/RDS (MySQL) · DynamoDB · SQS · S3 · CloudFront · Firebase RTDB · FCM |
 
 > **About 3,500 active installs** (peak about 8,000 on Google Play), mainly in **Singapore, Malaysia, Indonesia and Korea** — Arabic RTL and five languages are requirements that come from this market.
 
-> Work that spans several surfaces is written **once per feature**. The tags next to each title show the surfaces it covers — `app` Flutter (iOS · Android) · `console` partner/admin web (Flutter Web) · `web` user web (React) · `server` Laravel backend
+> Work that spans several surfaces is written **once per feature**. The tags next to each title show the surfaces it covers — `app` Flutter (iOS · Android) · `console` partner/admin web and internal desktop/mobile apps (the same Flutter code) · `web` user web (React) · `server` Laravel backend
 
 ### Taking over the legacy app → full rebuild `app`
 
@@ -58,16 +59,21 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   with **two-factor authentication** (TOTP · recovery codes) for owner and PM accounts, immediate lock-out on deactivation, remote "sign out" and IP-pinned desktop refresh tokens,\
   and public reviews no longer leak booking UUIDs nor profile PATCH allow mass assignment
 
-### Removing per-request computation from list responses `server`
+### Making the server authoritative for prices, order gates and payments (delivery · booking) `server` `app` `web`
 
-- **Problem** — Dashboard and search lists recomputed every product's price and coupon eligibility **in PHP on every response**
-- **Engineering Challenge** — Cost grew as **products × coupons × eligible targets**, so lists got heavier as coupons piled up\
-  — and **Lambda execution time is billed**
-- **Design Decision** — Moved discount-period and weekday checks into **SQL conditions**,\
-  and computed "the set of product UUIDs a coupon applies to" in **one indexed query** for O(1) lookups.\
-  Like, comment and review stats were **denormalized** with nightly batches plus event sync
-- **Evidence** — `withCount` aggregation that ran on every response was **removed**, including from other call sites;\
-  less computation is directly **lower Lambda cost**
+- **Problem** — Fees are **per item** and currency conversion **rounds per display unit**,\
+  so a client imitating the rules ends up at minimum-order and free-delivery boundaries\
+  with **"the screen says you can order, the server says no"**
+- **Engineering Challenge** — **Two clients** (app, web), display in the user's currency but **payment in USD**,\
+  and quote responses **arriving out of order** while the user types
+- **Design Decision** — A **pre-payment quote API** (`POST /delivery/quote`) returns both the amounts and the gate decisions, and clients only render them.\
+  Coordinates are optional so prices show before an address is entered, and an **ordering guard** stops a late, stale quote from overwriting a newer one.\
+  Applied to delivery first, then extended to bookings.\
+  Payment completion no longer trusts what the client sends either: a prepare/confirm flow has the **server look up the PayPal transaction itself** and check completion, USD and amount (2026.10)
+- **Evidence** — Currency rounding errors at price-tier boundaries, mixed currencies on discount badges and mismatched amounts after switching currency were cleaned up;\
+  bookings and delivery now **share one structure**.\
+  The payment switch **removed the PayPal secret** from the app and web, and also closed reuse of one transaction ID, paid bookings completing as zero-amount, and an app approval return URL that sent users to a third-party domain.\
+  Later I found the `web/*` responses behind the guest booking form were **handing out the live PayPal client_secret** and removed it from them
 
 ### Cutting AWS infrastructure cost (2026.11) `server`
 
@@ -85,6 +91,17 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   moving the staging DB from t3.micro 50GB to t4g.micro 20GB and deleting 6 old manual snapshots.\
   From December the bill is **expected at about $81 a month** (not yet measured) — **about 81% lower** than before the handover, expected
 
+### Removing per-request computation from list responses `server`
+
+- **Problem** — Dashboard and search lists recomputed every product's price and coupon eligibility **in PHP on every response**
+- **Engineering Challenge** — Cost grew as **products × coupons × eligible targets**, so lists got heavier as coupons piled up\
+  — and **Lambda execution time is billed**
+- **Design Decision** — Moved discount-period and weekday checks into **SQL conditions**,\
+  and computed "the set of product UUIDs a coupon applies to" in **one indexed query** for O(1) lookups.\
+  Like, comment and review stats were **denormalized** with nightly batches plus event sync
+- **Evidence** — `withCount` aggregation that ran on every response was **removed**, including from other call sites;\
+  less computation is directly **lower Lambda cost**
+
 ### Image upload — switching to direct S3 upload `server` `app` `console` `web`
 
 - **Problem** — Photos passed through a **proxy image server** as multipart uploads,\
@@ -93,22 +110,6 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Design Decision** — The server only issues **presigned PUT URLs** and the bytes go from the client **straight to S3** (the limit disappears);\
   temp (24 h) → permanent storage is a **server-side S3 move**
 - **Evidence** — After all three clients switched, the **legacy route was removed** only once **CloudWatch showed zero traffic**
-
-### Making the server authoritative for prices, order gates and payments (delivery · booking) `server` `app` `web`
-
-- **Problem** — Fees are **per item** and currency conversion **rounds per display unit**,\
-  so a client imitating the rules ends up at minimum-order and free-delivery boundaries\
-  with **"the screen says you can order, the server says no"**
-- **Engineering Challenge** — **Two clients** (app, web), display in the user's currency but **payment in USD**,\
-  and quote responses **arriving out of order** while the user types
-- **Design Decision** — A **pre-payment quote API** (`POST /delivery/quote`) returns both the amounts and the gate decisions, and clients only render them.\
-  Coordinates are optional so prices show before an address is entered, and an **ordering guard** stops a late, stale quote from overwriting a newer one.\
-  Applied to delivery first, then extended to bookings.\
-  Payment completion no longer trusts what the client sends either: a prepare/confirm flow has the **server look up the PayPal transaction itself** and check completion, USD and amount (2026.10)
-- **Evidence** — Currency rounding errors at price-tier boundaries, mixed currencies on discount badges and mismatched amounts after switching currency were cleaned up;\
-  bookings and delivery now **share one structure**.\
-  The payment switch **removed the PayPal secret** from the app and web, and also closed reuse of one transaction ID, paid bookings completing as zero-amount, and an app approval return URL that sent users to a third-party domain.\
-  Later I found the `web/*` responses behind the guest booking form were **handing out the live PayPal client_secret** and removed it from them
 
 ### Customer ↔ business 1:1 chat `server` `app` `console` `web`
 
@@ -138,6 +139,43 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — Shipped in five stages (7a – 7e) across server, console, app and web:\
   auto-assignment and unanswered-first sorting, group rooms, mentions, pins and templates, translate-before-send (200 a day), ngram message search limited to conversations you can see, and a Slack bridge for group rooms.\
   Staff notifications go only to the console drawer with no app push; customers can mute a conversation for an hour or a day
+
+### Unified inquiry inbox (2026.10) `server` `console` `web`
+
+- **Problem** — Custom-trip and partner inquiry forms (Firebase Functions) and email inquiries lived in **separate places**,\
+  so **nothing traced an inquiry** through to a quote
+- **Engineering Challenge** — The mailbox holds more service notifications, trade-fair list spam and our own receipt emails than real inquiries,\
+  and a reply **must not split off** into a new inquiry
+- **Design Decision** — Forms post straight to the backend; mail is pulled over **POP3 every minute** (UIDL cursor, Message-ID dedup, nothing deleted)\
+  and replies join the same inquiry thread via In-Reply-To/References.\
+  AI **only advises** on type, party size, company, country and summary through structured output, and never overwrites a type a person set.\
+  Spam rules were set from a **dry run** (`--sample=N`) showing real counts per reason, not by guesswork
+- **Evidence** — A dry run on the **latest 300 emails** found, among 127 that passed, about 55 service notifications, about 40 list spam and 5 of our own receipts, which went into the filter rules;\
+  the console links type filters, AI summaries, sender blocking and **conversion to a quote**.\
+  A **WhatsApp Cloud API webhook** (signature check, one thread per number, replies within the 24-hour window) and the ICU website forms were brought in and the old Firebase Functions path deleted,\
+  and server 5xx errors, failed jobs and deploy records arrive as a **"server log" source** (2026.11).\
+  Added an **inquiry overview** from the status history (stage funnel, longest-waiting inquiries, per-assignee table), **email replies in the same thread** over the receiving mailbox's SMTP (non-production sends only to test addresses) and "Translate to Korean".\
+  In 2026.12 the inbox took the **shape of a mail program** (mail rows, collapsed threads, new mail, reply-all, forward), and a send that drops without a response is **retried with the same idempotency key**, so nothing goes out twice.\
+  To draw original mail without a web view the server **sanitizes the HTML with allowlists** and pre-fetches external images behind signed links\
+  (pinned to the resolved public IP, no redirects, tracking pixels dropped — **SSRF blocked**).\
+  Access is filtered by **per-source team assignment**, and AI classification and summaries fall back from Claude to Gemini on failure
+
+### Overseas travel-agency discovery pipeline (2026.09) `server` `console`
+
+- **Problem** — Find **overseas travel agencies** to sell KoreHalal products **without manual B2B prospecting**
+- **Engineering Challenge** — **22 sources in 20 countries** in every format, deciding per site "does it sell Korea products?",\
+  and **production Lambda limits** (SQS visibility timeout, monthly budget)
+- **Design Decision** — Countries with official lists are read from their registries, associations and trade-fair lists, **one reader per source**;\
+  countries without one are found through search and Google Places (scraping web pages was ruled out — it breaks terms of service and risks getting the server's IP blocked).\
+  AI only gives an opinion; **rules make the final call** — obvious cases are filtered out by rules first to cut AI calls,\
+  and if the sentence the AI cites as evidence isn't actually on the site, the answer is treated as made up and downgraded.\
+  To fit the server's time limit, work is cut into **45-second pieces** that schedule the next piece themselves, and split by company number so several chains run in parallel
+- **Evidence** — A production load bottleneck (**1/10 of local speed**) fixed with chunked queries,\
+  and **72% of 2,740 queued pages turned out not to need the model** at all, folded into one prefilter — collection → verdict → contacts → outreach kanban runs in production.\
+  Finding contact people (LinkedIn) moved to the server on Message Batches and **reproduced 6 of 8** from the earlier Mac routine at **about $0.08 per agency**;\
+  dropping the "search at least twice" instruction fell to 3, showing most of the performance came from **the prompt's search instruction**.\
+  In 2026.10 a **pioneering track** for Muslim-market agencies that don't sell Korea yet was linked to email guessing and verification → export to an outside sequencing tool (CSV formula injection blocked) → reply import,\
+  and a **recall diagnosis** splitting buyers who came in another way into 7 buckets of where the pipeline missed them led to a LinkedIn track for agencies without a website
 
 ### Rebuilding staff permissions (2026.10) `server` `console` `app`
 
@@ -177,15 +215,26 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   The first issue is serialized with a row lock on the quote, and the PDF exchange rate is fixed at first export (and can be refreshed).\
   Invoices are issued per stage of a confirmed quote in the quote's currency and rate, never edited — only **voided and reissued**,\
   and payments are linked to invoices (in foreign-currency amounts) to compute **outstanding and billing status per invoice**
-- **Evidence** — The console's arrangement screen bundles quote documents, invoice history, re-download, issue and void, and gained four arrangement states, free-cancellation deadlines, supplier deposits, on-site contacts and arrangement-only items not in the quote.\
-  A **tour operations board** replaces the sheet (guides, vehicles, hotels, restaurants and deadline warnings per group over overlapping dates, plus payment status and the latest invoice number), alongside a client list;\
-  the quote builder grew per-day itinerary lists, per-item margins, a PDF currency choice (KRW · USD · EUR · SGD) and a rate-sheet import command (`travel:import-rate-sheet`).\
-  Then a **quote history** that keeps a copy of the body on every save (unchanged saves are not recorded; old versions open read-only and can be restored or copied into a new quote),\
-  and "special items" outside the rate sheets priced per person or as a fixed amount (grouped by city and name, then promotable to a course).\
-  Each quote line can be marked "VAT excluded" (the server adds VAT to the pre-tax amount when computing cost), hotel rooms and breakfast carry their own VAT/service charge, **staff accommodation margin is split out**,\
-  and quotes with taxes switched on are blocked from product registration and resync (2026.11).\
-  Quote documents can be **issued in parts**, choosing which of lodging, meals, transport, tours and options to include (a part suffix on the number and its own revision; invoices only from the full quote),\
-  and the inquiry detail shows its linked quotes' status, amount and document number, with "make a revision" to carry on (desktop 0.0.7)
+- **Evidence** — The console's arrangement screen ties together issuing, voiding and re-downloading quotes and invoices,\
+  and a **tour operations board** replaced the spreadsheet (guides, vehicles, hotels and restaurants per group with overlapping dates, deadline warnings, payment status).\
+  The quote builder grew per-item margins, a PDF currency choice (KRW · USD · EUR · SGD), a **quote history** saved on every change (restore an old version or start a new quote from it),\
+  per-line "VAT excluded" and **staff-lodging margin split out** (2026.11),\
+  and quote documents can be **issued in parts**, choosing which of lodging, meals, transport, tours and options to include (a part suffix on the number and its own revision)
+
+### Internal operations apps — one console codebase for desktop and mobile (2026.11 – 12) `console` `server`
+
+- **Problem** — Operations tools such as the inbox, quotes, arrangements and halal map review lived in a browser tab, so **new inquiries and bookings were easy to miss**,\
+  and staff out in the field couldn't use them on a phone
+- **Engineering Challenge** — Ship and update **for staff only**, without the stores (macOS signing and notarization, Windows install policy),\
+  and make wide, table-heavy screens usable **at phone width** without building every screen twice
+- **Design Decision** — Build macOS and Windows desktop apps and staff iOS and Android apps from **the same codebase** as the partner console (Flutter Web),\
+  with operations (admin) screens app-only and the web left as the partner console.\
+  An in-app "Versions" screen reads `version.json` on a dedicated download site to offer updates\
+  — a Developer ID–signed, notarized DMG on macOS, a self-signed MSIX on Windows (served from Cloud Storage because Hosting's brotli compression stalled App Installer), and **Firebase App Distribution** to a staff group on mobile.\
+  On phones, tables become card lists with bottom tabs and filter sheets
+- **Evidence** — The desktop app has been the internal operations tool since 2026.11 (tray badge and OS notifications from a 30-second pulse, launch at login);\
+  in 2026.12 the staff mobile app (`com.korehalal.erp`) had its **first production release** — the server sends **FCM every minute** for bookings, inquiries, chats, schedules and the halal map, sums up tomorrow's schedule at 18:00, and a tap opens the right screen.\
+  Found and fixed **iOS losing APNs registration** when Firebase was initialized from Dart
 
 ### Korehalal Village — a 3D web space of Korean landmarks (2026.11) `server` `console` `app` `web`
 
@@ -198,11 +247,27 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Stamps, locks, cherry trees and live positions use Firebase RTDB over REST without the SDK (anonymous sign-in, App Check, security rules validating fields and values);\
   positions are sent **once a second, changed fields only**, and other visitors keep walking in between.\
   A room holds **at most 20 people**; the rest go to a second copy of the place, and only the nearest 12 are drawn
-- **Evidence** — Hangang Park, Gyeongbokgung, Seoul Central Mosque, Namsan (the N Seoul Tower plaza with gates to every place), Nami Island, Haeundae Blueline Park and a Jeju olle path are live at **[village.korehalal.com](https://village.korehalal.com)** (Cloudflare Pages, per-place pages and sitemap).\
-  Day and night follow Korea time, and seasons change the scene (snow and winter hanbok at Gyeongbokgung December to February, cherry blossom by the Han); characters built in code wear hijab or hanbok, greet with salam, sit and make photo share cards;\
-  passport stamps, Namsan locks and Hangang cherry trees are shared with other visitors.\
-  Each place has a button to its own tour (UTM), and the Village link in the app and user web carries the member's name and country so they arrive as themselves.\
-  The server opens Village from the app's home grid as an external-link category, and the console's user analytics and brand tabs gained Village GA4 metrics
+- **Evidence** — **Seven places live at [village.korehalal.com](https://village.korehalal.com)**: Hangang Park, Gyeongbokgung, Seoul Central Mosque, Namsan, Nami Island, Haeundae Blueline Park and a Jeju olle path (Cloudflare Pages, per-place pages and sitemap).\
+  Day, night and season follow Korea time, characters wear hijab or hanbok, and passport stamps, Namsan locks and Hangang cherry trees are shared with other visitors.\
+  Each place links to its own tour with a **tour button (UTM)**, and visitors coming from the app or web carry their member name and country in
+
+### Travel content pages — weekend feed · K-content filming locations · seasonal forecasts (2026.11 – 12) `server` `console` `web` `app`
+
+- **Problem** — Product pages alone brought almost no search traffic — turn what travelers actually look for (this weekend's events, drama and K-pop filming locations, the timing of snow, cherry blossom and autumn leaves)\
+  into **pages refreshed every week or day**, leading on to nearby halal restaurants and regional products
+- **Engineering Challenge** — Public data mixes in permanent events and has no pop-ups or recent titles, and filling the gaps with AI risks **inventing events and places that don't exist**.\
+  Weather-station data is patchy too: the ASOS snow field was always empty at 7 of 9 stations, producing a **false 0%**
+- **Design Decision** — One rule: **AI only picks and polishes; facts appear only with a confirmed source**.\
+  The weekend feed gathers TourAPI, the national culture portal and Seoul's cultural events, merges the same event across sources (title, dates, 300 m) and drops events running longer than 180 days.\
+  Pop-ups and exhibitions are accepted only with **sources actually present in web-search results** and **cross-checked** by two different sites or an official notice; a Claude Code routine picks and translates, and an operator approves on the desktop.\
+  Filming locations load the KCISA data idempotently (new rows only, so operator edits survive); for recent titles an AI draft enters **review** only if it passes **source URLs** and a Google place-name check\
+  — drafts go to a Mac worker (launchd, `claude -p`) first, then the API, and are cancelled if credits are gone too. Stills and covers **require a source**.\
+  For seasons, snow switched to the API Hub snow observations, cherry blossom is estimated from **accumulated temperature**, and autumn leaves from when cooling accumulation reaches each station's threshold, **replaced by observations once they exist**
+- **Evidence** — The **weekend feed** picks 5 events in each of **7 cities** (Seoul, Busan, Jeju, Incheon, Daegu, Daejeon, Gwangju), each with nearby halal restaurants (1.5 km), prayer rooms (3 km), walking times and that city's tours.\
+  When the KMA short-term forecast says rain, heat or cold, indoor events come first; it is **published every Thursday with an app push**, with weekly pages, OG images and a sitemap (live 2026.12).\
+  The **[filming locations page](https://www.korehalal.com/filming-locations)** is live with places, courses and nearby halal restaurants for 12 titles (10 dramas, 2 artists) with JSON-LD,\
+  the **winter snow forecast** (12 spots and winter festivals) is live, and cherry blossom and autumn foliage 2027 pages are ready to open on their dates.\
+  All of them have five languages (Arabic RTL), crawler-readable bodies and OG, and the console handles adding events and titles and reviewing AI drafts
 
 ### Halal map · place directory pipeline `server` `web` `app` `console`
 
@@ -214,9 +279,10 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Design Decision** — Designed the **lifecycle** KML import → Naver matching → Kakao discovery (biweekly) → Google · TourAPI enrichment → LOCALDATA closure detection (grace → hidden → recheck).\
   Failures are **isolated per keyword** and truncated runs are posted to Slack as **"stopped"**\
   — reading as "covered everything" is more dangerous than the cap itself
-- **Evidence** — App and web maps now use our own **public Place DB API** (KML fallback),\
-  and "nearby products" clicks on a place page measure **map → booking conversion**.\
-  In 2026.11 the discovery, suspected-closure and match-failure reviews that ran in Notion moved to our own review queue (`place_discoveries`) and a console "Halal map review" screen, with the Notion history migrated
+- **Evidence** — App and web maps now use our own **public Place DB API** (KML fallback), and "nearby products" clicks on a place page measure **map → booking conversion**.\
+  The discovery, suspected-closure and match-failure reviews that ran in Notion moved to a console "Halal map review" queue (2026.11),\
+  and in 2026.12 discovery and review **switched to Google** — auto-linking only on a name match (an address match alone can be a different shop in the same building, so a person checks),\
+  with search and exclusion keywords managed from the review screen and deleted places restorable with their reason and history
 
 ### Location Information Act, Article 16 compliance `server` `console`
 
@@ -228,49 +294,6 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   identities are stored only as a member uuid or **a hash of a guest's IP + UA**
 - **Evidence** — A **read-only command** for audit evidence (`evidence:password-hashing`)\
   and a **console screen** for viewing location-data access logs
-
-### Overseas travel-agency discovery pipeline (2026.09) `server` `console`
-
-- **Problem** — Find **overseas travel agencies** to sell KoreHalal products **without manual B2B prospecting**
-- **Engineering Challenge** — **22 sources in 20 countries** in every format, deciding per site "does it sell Korea products?",\
-  and **production Lambda limits** (SQS visibility timeout, monthly budget)
-- **Design Decision** — Countries with official lists are read from their registries, associations and trade-fair lists, **one reader per source**;\
-  countries without one are found through search and Google Places (scraping web pages was ruled out — it breaks terms of service and risks getting the server's IP blocked).\
-  AI only gives an opinion; **rules make the final call** — obvious cases are filtered out by rules first to cut AI calls,\
-  and if the sentence the AI cites as evidence isn't actually on the site, the answer is treated as made up and downgraded.\
-  To fit the server's time limit, work is cut into **45-second pieces** that schedule the next piece themselves, and split by company number so several chains run in parallel
-- **Evidence** — A production load bottleneck (**1/10 of local speed**) fixed with chunked queries and pinned by a test;\
-  found that **72% of 2,740 queued pages** never needed the model and consolidated the prefilter in one place;\
-  running in production from collection → judging → contacts → outreach kanban.\
-  Then moved the step that finds each agency's contacts on LinkedIn (with role and match score) onto the server with Message Batches — it reproduced 6 of the 8 people the earlier Mac routine found at **about $0.08 per agency**, and dropping the "search at least twice" instruction fell to 3, showing most of the quality comes from the prompt's search instruction.\
-  In October 2026 a Muslim-market pilot added a **new-market track** for outbound agencies that don't sell Korea products yet,\
-  and connected contact email guessing, MX checks and verification (with a DynamoDB monthly budget counter) → exports for an external sequencing tool (CSV formula injection blocked) → reply CSV imports (unsubscribes and bounces).\
-  A **read-only recall diagnostic** that sorts buyers who came in through other channels into 7 buckets by where the pipeline missed them came first,\
-  and its results led to a track that catches agencies without websites by their LinkedIn company page (judged from quoted snippets in discovery results, without scraping LinkedIn)
-
-### Unified inquiry inbox (2026.10) `server` `console` `web`
-
-- **Problem** — Custom-trip and partner inquiry forms (Firebase Functions) and email inquiries lived in **separate places**,\
-  so **nothing traced an inquiry** through to a quote
-- **Engineering Challenge** — The mailbox holds more service notifications, trade-fair list spam and our own receipt emails than real inquiries,\
-  and a reply **must not split off** into a new inquiry
-- **Design Decision** — Forms post straight to the backend; mail is pulled over **POP3 every minute** (UIDL cursor, Message-ID dedup, nothing deleted)\
-  and replies join the same inquiry thread via In-Reply-To/References.\
-  AI **only advises** on type, party size, company, country and summary through structured output, and never overwrites a type a person set.\
-  Spam rules were set from a **dry run** (`--sample=N`) showing real counts per reason, not by guesswork
-- **Evidence** — A dry run on the **latest 300 emails** found, among 127 that passed, about 55 service notifications, about 40 list spam and 5 of our own receipts,\
-  which went into the **filter rules**;\
-  the console links type filters, the original thread, AI summary, sender/domain blocking (public mail domains can't be blocked whole) and **conversion to a quote**.\
-  Then added a **WhatsApp Cloud API webhook** (signature check, one thread per number, number blocking) and console replies within the 24-hour window (recording which staff member sent them);\
-  quoted replies join the quoted message's inquiry, and another quote from the same number can be **split into a new inquiry from a chosen message**;\
-  the ICU website's contact and FIT forms moved into the inbox and the old Firebase Functions inquiry path was deleted. Per-person read state, a received-account filter and the cs@ mailbox were added.\
-  In 2026.11 server 5xx errors, failed scheduled/queue jobs and deploy records were gathered into a **"server log" source** in the inbox (once per fingerprint every 5 minutes, excluded from AI classification),\
-  and the list, detail, badges and desktop notifications are filtered by **per-source access**.\
-  A status history (`inquiry_status_logs`, backfilled for existing inquiries) feeds an **inquiry overview** tab (stage funnel, longest-waiting inquiries, per-assignee table) and a drag-and-drop status board,\
-  plus "mark all read" for the current filter; webmail replies without reply headers join the latest inquiry from the same sender with the same subject within 30 days.\
-  Then the console can **reply by email in the same thread** over the receiving mailbox's SMTP (with attachments; non-production sends only to test addresses and never re-ingests another environment's replies),\
-  attachments and inline images from incoming mail are stored on a private path and shown through signed links, the list is ordered by **the customer's latest activity** (our own replies don't reorder it),\
-  and inquiry details gained "Translate to Korean" (reusing the translation cache, with a toggle back to the original) plus multi-select status, type and received-account filters
 
 ### Patent applications (2026.10)
 
@@ -284,15 +307,14 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 
 - `console` three-role permissions for Provider · Place Provider · Admin (set-based `roles[]` checks, rebuilt as a department → ability table in 2026.10), `web` one-way MVVM layering (pages → viewmodels → repositories → api → stores)
 - Coupons, group departures, date-range exceptions (holiday closures, special prices, temporary openings), recurring closures (every other week, Nth week of the month, fixed dates — enforced by the server at booking time) and add-on options; real-time airport board, prayer times and Qibla correction; on-demand translation, contribution badges and a recommendation engine (Final Score)
-- Halal barcode scanner — on-device OCR (Vision / ML Kit) + a local HACCP mirror and a three-level verdict engine (a related verdict method is under patent application); ingredient review and non-Korean product checks moved from a Notion queue to a console "Halal scanner review" screen with an approval impact preview (2026.11)
-- 5 languages plus Arabic RTL, 293 hard-coded strings localized, 100 icon-only controls made accessible, SEO · GEO (JSON-LD · `llms.txt`)
-- Analytics dashboard (8 calls → 1 aggregate endpoint, GA4 · Clarity compared side by side), PostHog · Clarity · GA4 payment-funnel tracking (booking and delivery order uuids masked out of URL properties)
-- `console` internal desktop app (Flutter macOS) — tray badge and OS notifications from a 30-second pulse, with a Developer ID–signed, notarized DMG 1.0.0 shipped from a dedicated download Hosting site (2026.11),\
-  then a self-signed Windows MSIX (served from Cloud Storage because Hosting's brotli compression stalled App Installer), with operations (admin) screens desktop-only and the web left as the partner console
+- **Halal barcode scanner** — on-device OCR (Vision / ML Kit) + a local HACCP mirror and a three-level verdict engine (a related verdict method is under patent application); ingredient review moved from a Notion queue to a console "Halal scanner review" screen (2026.11),\
+  live in app 2.2.17 (2026.12) — a cropped ingredient label never gets "suitable" and is re-read with the photo rotated, and the KMF certification list grew from 4,530 to **5,705 products**
+- 5 languages plus Arabic RTL, **293 hard-coded strings localized**, **100 icon-only controls made accessible**, SEO · GEO (JSON-LD · `llms.txt`)
+- Analytics dashboard (8 calls → 1 aggregate endpoint, comparing iOS, Android, three websites and Village side by side), PostHog · Clarity · GA4 payment-funnel tracking (booking and delivery order uuids masked out of URL properties)
 - Travel quote builder (price snapshots · PDF · arrangement checks and deposit, interim and balance payment records), segmented push campaigns (900-second CLI dispatch), blog draft pipeline (only a human publishes)
 - App stability (Korean IME duplicate-character bug → `reactive_forms` rewrite, Crashlytics non-fatal demotion, login tokens moved to device-only secure storage, a fatal crash from closing the PayPal sheet twice), Flutter 3.47 · Kotlin 2.3 · R8, deploy guards and multi-channel Slack alerts,\
   and **upload scripts** for TestFlight (App Store Connect API key) and Google Play (fastlane supply)
-- Over-engineering cleanup (2026.10) — 56 confirmed items across app, console and web (13 copied confirm dialogs, 15 input decorations and 23 loading/error skeletons moved to shared helpers; unreachable files, unused dependencies and unreferenced assets deleted); on the server, the 60 legacy api/v1 and api/v2 routes retired and 12 controllers with no routes removed, product-list N+1 fixed and the booking sweep moved to `chunkById`; in 2026.11, 8,028 lines of dead server code and unused dependencies deleted and 35 duplicated Admin/Api test pairs merged through prefix inheritance
+- Over-engineering cleanup (2026.10 – 11) — 56 duplicates across app, console and web moved to shared helpers; on the server 60 legacy routes and 12 route-less controllers retired, **8,028 lines** of dead code and unused dependencies deleted and 35 duplicated test pairs merged
 
 ---
 
@@ -453,7 +475,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   A second Play rejection over health data was answered by dropping the Health Connect history permission to the minimum scope, and the AI recap moved from Gemini's free tier to the **Claude API** (October 2026).\
   2.4.1 suggests a daily reminder after the first entry and moved account deletion to an Edge Function that **revokes the Apple token and deletes photos and the account in one go**.\
   2.4.2 added holidays, season (day length) and weather (NASA POWER) to "Patterns found" — weather is opt-in, sends only an approximate location **rounded to a 0.5° grid**, and keeps only the grid on the device (the raw coordinates are discarded; turning it off clears the cache).\
-  2.4.3 (2026.11) sizes the year grid and date dialog for wide, short screens such as unfolded foldables, restricts the notification Edge Functions to **internal calls only**, and removes unused SDKs and ATS exceptions
+  2.4.3 (2026.11) restricts the notification Edge Functions to **internal calls only** and removes unused SDKs and ATS exceptions
 
 ---
 
@@ -500,8 +522,6 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — Live on the App Store and Google Play; recap highlights are written by **Gemini**,\
   and city badge images fall back from Gemini image models to **FLUX.1** (with Cloudflare added as a provider), filling in badges that had no image.\
   Korean, English, Spanish and Japanese (pushes and AI highlights included), map list mode, place search and marker clustering, and **three recap share cards**.\
-  1.0.8 (October 2026) fixed a race that undercounted cities when badges were earned at once, and country names landing as cities and creating country badges;\
-  1.0.9 shows the day's weather on place cards and picks city badges strictly at city level, without missing Tokyo's wards or Seoul.\
   1.0.10 (2026.11) **strips EXIF (GPS) location data** from photos uploaded to the community, comments, profiles and spaces, and removes the storage policies that allowed anonymous uploads and overwrites
 
 ---
@@ -525,8 +545,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — Live on the App Store and Google Play; users' maps hold up to **2,798 markers** on a single map (8,002 in total)\
   and render **without slowdown**.\
   Four languages, search across all maps, KML · GeoJSON · CSV export with backup and merge-restore, GPX · KML · KMZ import, marker photos, smart collections and trip mode, iOS and Android home widgets, and read-only map share links (**348 tests**).\
-  1.0.7 and 1.0.8 (October 2026) fixed offline font-download and splash crashes, and a same-day hotfix for the Android start-up crash the AGP 9 move introduced (R8 strict mode × WorkManager).\
-  1.0.10 (2026.11) centers ten list and form screens at a 720dp width on tablets and unfolded foldables, and smart collections now recognize Japanese and Spanish place names
+  1.0.7 and 1.0.8 (October 2026) fixed offline font-download and splash crashes, and a same-day hotfix for the Android start-up crash the AGP 9 move introduced (R8 strict mode × WorkManager)
 
 ---
 
@@ -553,8 +572,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   and are shown only when the ride home is verified by chaining two stations' timetables — **never marked safe when unverified** (Daegu first, rolled out via Remote Config).\
   1.2.1 (October 2026) snapshots the course timetable at check-in and searches undecided stops in a map app;\
   coordinates, search terms and raw responses were removed from logs, and account deletion revokes the Apple token.\
-  1.2.4 adds a rain-forecast hint to trip settings (KMA short-term forecast, behind a Remote Config switch) and a reminder on the eve of public holidays;\
-  1.2.5 (2026.11) centers the app at a 600dp width on unfolded foldables and tablets and fixes the home screen overflowing on short screens
+  1.2.4 adds a rain-forecast hint to trip settings (KMA short-term forecast, behind a Remote Config switch) and a reminder on the eve of public holidays
 
 ---
 
@@ -578,7 +596,6 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Subject cutouts run on-device (Vision / ML Kit), so photos aren't sent anywhere to be processed
 - **Evidence** — **132 unit and migration tests** covering sync, domain rules and schema upgrades.\
   1.1.0 added a "storage room" for things you still own, usage logging, **cost per day** and rebuy detection, gift and repair events, and four languages with currency from the device region.\
-  1.1.1 asks once more the next day if the 30-day reflection reminder was missed.\
   1.2.0 (2026.11) lets Home flip back through past months and the museum through one year's gallery at a time, and numbers exhibits by the date things were let go
 
 ---

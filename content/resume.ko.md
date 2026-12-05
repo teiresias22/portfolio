@@ -43,7 +43,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 
 - **Problem** — 개발팀이 개발자 1 · 디자이너 1로 줄면서 앱 · 관리자/파트너 콘솔 · 사용자 웹 · 백엔드를 혼자 맡게 됨 — 인수한 앱은 템플릿 기반 평면 구조, 백엔드에는 권한 · 결제 · 동시성 결함이 쌓여 있었음
 - **Engineering Challenge** — 네 표면(앱 · 콘솔 · 웹 · 서버)을 같은 동작으로 유지하면서 교차계정 조회(IDOR 6곳) · 0원 결제 · 더블 서브밋 같은 결함을 운영 중에 고치기, 5개 언어 + 아랍어 RTL 대응
-- **Design Decision** — 앱을 13개 도메인 레이어드 아키텍처(Riverpod · Freezed)로 전면 재구축(2025.01). 금액 · 주문 판정은 견적 API로, 결제 완료는 서버의 PayPal 거래 직접 검증으로 서버가 결정하고, 스코프 기준 소유권 가드 · idempotency 미들웨어 · refresh 토큰 회전(재사용 감지)을 도입, 사진은 Presigned URL로 S3 직행. 관리자 권한은 부서 → ability 표와 팀 소속으로 재구성해 라우트 그룹마다 서버가 강제. 사내 영업 · 운영 도구(해외 여행사 발굴 · 견적 빌더 · 단가표에 묶인 원가 시트와 가격 전파 · 메일과 WhatsApp까지 모으는 통합 문의함 · 사내 DM과 행사 운영방, 2026.08 ~)와 ICU Company 웹사이트([웹사이트](https://icucompany.com))도 구축
+- **Design Decision** — 앱을 13개 도메인 레이어드 아키텍처(Riverpod · Freezed)로 전면 재구축(2025.01). 금액 · 주문 판정은 견적 API로, 결제 완료는 서버의 PayPal 거래 직접 검증으로 서버가 결정하고, 스코프 기준 소유권 가드 · idempotency 미들웨어 · refresh 토큰 회전(재사용 감지)을 도입, 사진은 Presigned URL로 S3 직행. 관리자 권한은 부서 → ability 표와 팀 소속으로 재구성해 라우트 그룹마다 서버가 강제. 사내 영업 · 운영 도구(해외 여행사 발굴 · 견적 빌더 · 단가표에 묶인 원가 시트와 가격 전파 · 메일과 WhatsApp까지 모으는 통합 문의함 · 사내 DM과 행사 운영방 · 같은 Flutter 코드로 만든 **사내 데스크톱 · 직원용 모바일 앱**, 2026.08 ~), **검색 유입용 여행 콘텐츠**(3D 웹 공간 Village · 주말 피드 · K-콘텐츠 촬영지 · 계절 예보, 2026.11 ~)와 ICU Company 웹사이트([웹사이트](https://icucompany.com))도 구축
 - **Evidence** — 약 3,500명 설치 유지(누적 최대 약 8,000명), 레거시 업로드 경로는 CloudWatch 트래픽 0 확인 후 제거, AWS 비용 월 평균 약 $417 → $131(레거시 철거, 2026.07) → 12월부터 월 약 $81 예상(MySQL 8.4 업그레이드로 연장 지원 요금 종료 · 미사용 리소스 정리 · RDS Blue/Green으로 DB 저장 공간 축소, 2026.11), PHPUnit 681개 파일 병렬 pre-push 게이트 복구, 하드코딩 문구 293곳 다국어화 · 아이콘 컨트롤 100곳 접근성 보강, ICU 웹사이트 Lighthouse SEO 100점, 할랄 판정 · 문화권 맞춤 검색 **특허 2건 출원**(공동 발명자, 2026.10)
 
 ---
@@ -87,6 +87,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 | KoreHalal App — 무슬림 여행자 서비스 앱 | 2024.08 ~ (2025.01 재구축) | Flutter · PayPal · PostHog |
 | ICU Company 웹사이트 — 마케팅 · 리드젠 사이트 | 2025.09 ~ | React 19 · Vite · Firebase Hosting |
 | KoreHalal 관리자/파트너 콘솔 — 운영 · 입점 업체용 웹 콘솔 | 2025.11 ~ | Flutter Web · GoRouter |
+| KoreHalal 사내 운영 앱 — 데스크톱 · 직원용 모바일 | 2026.11 ~ | Flutter (macOS · Windows · iOS · Android) · FCM · App Distribution |
 | KoreHalal 사용자 웹 — 앱과 짝을 이루는 사용자용 웹 | 2026.02 ~ | React 19 · Zustand · PayPal SDK |
 | [Korehalal Village](https://village.korehalal.com) — 한국 명소 3D 웹 공간 | 2026.11 ~ | three.js · Firebase RTDB · Cloudflare Pages |
 | KoreHalal 백엔드 — 서버리스 API 서버 | 2026.05 ~ | Laravel 12 · AWS Lambda · Vapor · MySQL |

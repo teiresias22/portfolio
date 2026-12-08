@@ -27,6 +27,7 @@
         <option value="discard">Discard</option>
         <option value="almost">Almost</option>
         <option value="munjang-gyeot">Munjang Gyeot (문장곁)</option>
+        <option value="shapelog">Shapelog</option>
         <option value="other" data-t="other">기타</option>
       </select>
     </label>
@@ -76,7 +77,21 @@ if (lang !== 'ko') {
 
 const f = document.getElementById('f')
 const status = document.getElementById('status')
-if ([...f.app.options].some((o) => o.value === q.get('app'))) f.app.value = q.get('app')
+const pickApp = () => { if ([...f.app.options].some((o) => o.value === q.get('app'))) f.app.value = q.get('app') }
+pickApp()
+// 앱 목록 원본: joon-dev-web apps.config.json → support-apps.json. 위 <option>은 못 읽을 때의 대체.
+// 'other'는 늘 마지막에 남긴다. 사용자가 이미 고른 값이 있으면 유지한다.
+fetch('https://apps.joon.is-a.dev/support-apps.json', { signal: AbortSignal.timeout?.(5000) })
+  .then((r) => (r.ok ? r.json() : Promise.reject()))
+  .then(({ apps }) => {
+    if (!Array.isArray(apps) || !apps.length) return
+    const chosen = f.app.value
+    const other = f.app.querySelector('option[value="other"]')
+    f.app.replaceChildren(...apps.map((a) => new Option(lang === 'ko' ? a.name.ko : a.name.en, a.id)), other)
+    if ([...f.app.options].some((o) => o.value === chosen)) f.app.value = chosen
+    pickApp()
+  })
+  .catch(() => {})
 if (['question', 'bug', 'feature'].includes(q.get('type'))) f.type.value = q.get('type')
 const meta = [q.get('v') && 'v' + q.get('v'), q.get('os')].filter(Boolean).join(' · ')
 if (meta) Object.assign(document.getElementById('meta'), { hidden: false, textContent: `${t.with}: ${meta}` })

@@ -59,7 +59,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   with **two-factor authentication** (TOTP · recovery codes) for owner and PM accounts, immediate lock-out on deactivation, remote "sign out" and IP-pinned desktop refresh tokens,\
   and public reviews no longer leak booking UUIDs nor profile PATCH allow mass assignment
 
-### Making the server authoritative for prices, order gates and payments (delivery · booking) `server` `app` `web`
+### Making the server authoritative for prices, order gates and payments (delivery · booking) `server` `app` `console` `web`
 
 - **Problem** — Fees are **per item** and currency conversion **rounds per display unit**,\
   so a client imitating the rules ends up at minimum-order and free-delivery boundaries\
@@ -73,7 +73,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — Currency rounding errors at price-tier boundaries, mixed currencies on discount badges and mismatched amounts after switching currency were cleaned up;\
   bookings and delivery now **share one structure**.\
   The payment switch **removed the PayPal secret** from the app and web, and also closed reuse of one transaction ID, paid bookings completing as zero-amount, and an app approval return URL that sent users to a third-party domain.\
-  Later I found the `web/*` responses behind the guest booking form were **handing out the live PayPal client_secret** and removed it from them
+  Later I found the `web/*` responses behind the guest booking form were **handing out the live PayPal client_secret** and removed it from them.\
+  In 2026.12 a **price-currency contract** put a currency on every amount object, so clients draw the symbol only from the response currency (no fallback to the user's currency or a guessed KRW — the bug that put "US$" on unconverted won amounts),\
+  the discounted price comes from one server field (`discounted_price`), and booking lists use the **currency and rate snapshot taken at booking time** like the detail page (they had been re-converted at today's rate, so list and detail amounts disagreed)
 
 ### Cutting AWS infrastructure cost (2026.11) `server`
 
@@ -175,7 +177,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Finding contact people (LinkedIn) moved to the server on Message Batches and **reproduced 6 of 8** from the earlier Mac routine at **about $0.08 per agency**;\
   dropping the "search at least twice" instruction fell to 3, showing most of the performance came from **the prompt's search instruction**.\
   In 2026.10 a **pioneering track** for Muslim-market agencies that don't sell Korea yet was linked to email guessing and verification → export to an outside sequencing tool (CSV formula injection blocked) → reply import,\
-  and a **recall diagnosis** splitting buyers who came in another way into 7 buckets of where the pipeline missed them led to a LinkedIn track for agencies without a website
+  and a **recall diagnosis** splitting buyers who came in another way into 7 buckets of where the pipeline missed them led to a LinkedIn track for agencies without a website.\
+  In 2026.12 **10 more markets** were added — Muslim-majority Iraq, Lebanon, Kyrgyzstan, Tajikistan and the Maldives, and Germany, Austria, Switzerland, the Netherlands and Belgium in Europe (Russian copy for Central Asia)
 
 ### Rebuilding staff permissions (2026.10) `server` `console` `app`
 
@@ -267,7 +270,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   When the KMA short-term forecast says rain, heat or cold, indoor events come first; it is **published every Thursday with an app push**, with weekly pages, OG images and a sitemap (live 2026.12).\
   The **[filming locations page](https://www.korehalal.com/filming-locations)** is live with places, courses and nearby halal restaurants for 12 titles (10 dramas, 2 artists) with JSON-LD,\
   the **winter snow forecast** (12 spots and winter festivals) is live, and cherry blossom and autumn foliage 2027 pages are ready to open on their dates.\
-  All of them have five languages (Arabic RTL), crawler-readable bodies and OG, and the console handles adding events and titles and reviewing AI drafts
+  All of them have five languages (Arabic RTL), crawler-readable bodies and OG, and the console handles adding events and titles and reviewing AI drafts.\
+  In 2026.12 the user web got per-language URLs (`?lang`), self canonicals and hreflang so **each of the five languages is indexed separately**,\
+  and desktop 0.1.0 lets operators edit an event's content and map location and preview it before publishing — **edited fields are locked** so re-collection and translation don't overwrite them
 
 ### Halal map · place directory pipeline `server` `web` `app` `console`
 
@@ -282,7 +287,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — App and web maps now use our own **public Place DB API** (KML fallback), and "nearby products" clicks on a place page measure **map → booking conversion**.\
   The discovery, suspected-closure and match-failure reviews that ran in Notion moved to a console "Halal map review" queue (2026.11),\
   and in 2026.12 discovery and review **switched to Google** — auto-linking only on a name match (an address match alone can be a different shop in the same building, so a person checks),\
-  with search and exclusion keywords managed from the review screen and deleted places restorable with their reason and history
+  with search and exclusion keywords managed from the review screen and deleted places restorable with their reason and history.\
+  The public map now shows **only places linked to Google** (prayer rooms excepted), and closure re-checks use the linked Google ID instead of a name search, which had been reviving temporarily closed places as "open".\
+  Guest place-detail requests are limited per IP (20 a minute, 300 a day), and IPs that keep hitting 429 are **blocked for a day automatically** to stop scraping of the place data
 
 ### Location Information Act, Article 16 compliance `server` `console`
 
@@ -310,11 +317,14 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Halal barcode scanner** — on-device OCR (Vision / ML Kit) + a local HACCP mirror and a three-level verdict engine (a related verdict method is under patent application); ingredient review moved from a Notion queue to a console "Halal scanner review" screen (2026.11),\
   live in app 2.2.17 (2026.12) — a cropped ingredient label never gets "suitable" and is re-read with the photo rotated, and the KMF certification list grew from 4,530 to **5,705 products**
 - 5 languages plus Arabic RTL, **293 hard-coded strings localized**, **100 icon-only controls made accessible**, SEO · GEO (JSON-LD · `llms.txt`)
+- User-web image performance (2026.12) — an **on-demand WebP resizer** (Lambda, original URLs unchanged) as a second CloudFront origin with srcset, and only 3 collapsed description images drawn,\
+  cut product-detail image transfer from **14.6 MB to 593 KB** (prod Lighthouse mobile, median of 3)
 - Analytics dashboard (8 calls → 1 aggregate endpoint, comparing iOS, Android, three websites and Village side by side), PostHog · Clarity · GA4 payment-funnel tracking (booking and delivery order uuids masked out of URL properties)
 - Travel quote builder (price snapshots · PDF · arrangement checks and deposit, interim and balance payment records), segmented push campaigns (900-second CLI dispatch), blog draft pipeline (only a human publishes)
 - App stability (Korean IME duplicate-character bug → `reactive_forms` rewrite, Crashlytics non-fatal demotion, login tokens moved to device-only secure storage, a fatal crash from closing the PayPal sheet twice), Flutter 3.47 · Kotlin 2.3 · R8, deploy guards and multi-channel Slack alerts,\
   and **upload scripts** for TestFlight (App Store Connect API key) and Google Play (fastlane supply)
-- Over-engineering cleanup (2026.10 – 11) — 56 duplicates across app, console and web moved to shared helpers; on the server 60 legacy routes and 12 route-less controllers retired, **8,028 lines** of dead code and unused dependencies deleted and 35 duplicated test pairs merged
+- Over-engineering cleanup (2026.10 – 11) — 56 duplicates across app, console and web moved to shared helpers; on the server 60 legacy routes and 12 route-less controllers retired, **8,028 lines** of dead code and unused dependencies deleted and 35 duplicated test pairs merged.\
+  In 2026.12 the currency, booking/payment status, network error handling, token refresh and shared models that the app and console each kept moved into one Dart package, `korehalal_core`
 
 ---
 
@@ -443,7 +453,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 
 # 🌟 Personal projects (solo)
 
-> Planning, design, development and release all done alone. **7 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. The marketing automation that promotes the apps is listed separately at the end.
+> Planning, design, development and release all done alone. **7 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. In 2026.12 the "other apps" screen, PostHog, shared edge-function modules and CI that each app had copied moved into a shared `joon_app_kit` package and reusable workflows, and to meet a Google Play requirement (2027.04) **zero-tap sign-in restore on a new Android device** (Credential Manager Restore Credentials + a WebAuthn server function) shipped in Color of Days, Time with Me, Yeowun and Gilmok. The marketing automation that promotes the apps is listed separately at the end.
 
 ---
 
@@ -739,4 +749,5 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Apps and web services then moved into **a single PostHog project** keyed by an `app` property, with shared events (sign-in, onboarding, key action) and activation funnels across seven apps.\
   The web's Google Play buttons pass the visitor's web id through the **Install Referrer**, so web and app activity join into one person after install (alias),\
   and along the way it turned out install attribution in Time with Me and Gilmok had been calling a different project that lacked the function — **not a single row had been recorded** — which is now fixed.\
-  In 2026.11 the store names, subtitles and keywords of all seven apps were rewritten from their live listings (dropping keywords that repeat the name or subtitle, replacing Korean names left on foreign-language pages) and applied through the App Store Connect and Play APIs
+  In 2026.11 the store names, subtitles and keywords of all seven apps were rewritten from their live listings (dropping keywords that repeat the name or subtitle, replacing Korean names left on foreign-language pages) and applied through the App Store Connect and Play APIs.\
+  In 2026.12, after finding Reels and short-form videos lost to a backlog of GitHub scheduled runs, publishing triggers moved from pg_cron to `workflow_dispatch` (about 1 second of delay, measured), with new **watchers** for missing short-form attachments and the dispatch path

@@ -112,6 +112,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 | [Pick and Go](https://apps.joon.is-a.dev/pick-and-go/) — 갈 수 있는 랜덤 여행 코스 뽑기 앱 | 2026.06 ~ | 실서비스 | Flutter · Riverpod · Neon · Gamification |
 | [Discard](https://apps.joon.is-a.dev/discard/) — 내가 버린 것들의 박물관 | 2026.10 ~ | 실서비스 | Flutter · Drift · Neon (Data API · Storage · Functions) · Firebase Auth/App Check · Vision/ML Kit 누끼 · home_widget |
 | [Almost](https://apps.joon.is-a.dev/almost/) — 하려다 만 것들의 묘지 | 2026.10 ~ | 실서비스 | Flutter · CustomPainter 장면 렌더링 · Neon (Postgres RLS · 트리거 · RPC) · Firebase Auth · 4개 언어 |
+| [문장곁 (Munjang)](https://apps.joon.is-a.dev/munjang-gyeot/) — 밑줄 긋고 나누는 문장 수집 · 독서 소셜 앱 | 2026.11 ~ | 실서비스 | Flutter · Drift · Supabase (RLS · Edge Functions) · Firebase RTDB 채팅 · Apple Vision/ML Kit 온디바이스 OCR |
 | [joon-dev 웹](https://apps.joon.is-a.dev/) — 개인 프로젝트 허브 | 2026.07 ~ | 운영 중 | pnpm 모노레포 · Vite/Next.js · Firebase Hosting · GitHub Actions |
 | [Pulse](https://pulse.joon.is-a.dev) — 지진 · 기상 재해 · 로켓 발사 · 위성 궤도를 3D 지구본에서 되감아 보는 웹 ([GitHub](https://github.com/teiresias22/pulse)) | 2026.10 ~ | 운영 중 (웹) | React 19 · TypeScript · globe.gl(WebGL) · satellite.js(TLE 궤도 계산) · USGS · NASA EONET · NOAA · CelesTrak · iNaturalist · GitHub Pages |
 | 멀티앱 마케팅 자동화 — 자체 앱 홍보용 별도 시스템 | 2026.04 ~ | 운영 중 | Claude Agent SDK · Supabase pg_cron · Threads/Instagram Graph API · 어트리뷰션 계측 · 앱 지표 수집 |
@@ -122,7 +123,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 
 ### 주력
 
-- **Flutter / Dart** — 7개 앱 실서비스 운영, iOS · Android · Web 동시 대응 (home_widget · WidgetKit 홈/잠금화면 위젯, local_auth 생체인증, app_links 딥링크, Tooltip · Semantics 기반 스크린리더 접근성)
+- **Flutter / Dart** — 8개 앱 실서비스 운영, iOS · Android · Web 동시 대응 (home_widget · WidgetKit 홈/잠금화면 위젯, local_auth 생체인증, app_links 딥링크, Tooltip · Semantics 기반 스크린리더 접근성)
 - **Riverpod · Freezed** (hooks_riverpod · riverpod_generator) — 상태관리 · 불변 모델 코드 제너레이션
 - **React 19 · TypeScript** — MVVM 레이어링 SPA (Zustand · Tailwind CSS 4 · Zod · Next.js 16), **Flutter Web** 관리자 플랫폼 — ARIA 기반 접근성 · 아랍어 RTL · **Jest · Vitest** 유닛 테스트 포함
 - **Supabase** — PostgreSQL · Auth · RLS · Storage · Edge Functions · PostGIS
@@ -156,6 +157,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 - **LLM 판정 루틴 설계** — 모델에게 물을 것만 골라 넘기는 프리필터 + **모델이 낸 근거를 서버가 재검증**하는 구조(인용문이 실제 수집 본문에 있는지 대조 — 환각 검출), Google Cloud Translation 온디맨드 번역
 - **LLM 교차 검수** — 두 모델(Claude · Codex)이 같은 판정을 따로 보고 **합의한 것만 반영**, 갈린 것만 사람이 확인 · 정답 표본으로 정밀도 측정
 - **Claude API · Google Gemini AI**(배지 · 회고 생성, 한도 소진 시 모델 폴백) · **PostHog · GA4 · Microsoft Clarity**
+- **MCP 커넥터 · OAuth** — 개인 앱 4개를 Claude · ChatGPT · Gemini에서 쓰도록 상태 없는 게이트웨이(Cloudflare Pages)와 앱별 인가 서버 구축, 연결은 폰 앱에서 코드로 승인
 
 ### 마케팅 자동화 (자체 앱 홍보용 별도 시스템)
 

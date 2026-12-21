@@ -57,7 +57,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   fixing 14 assertions that checked nothing **exposed real defects** they had been hiding.\
   In 2026.11 the main and image servers moved to **Laravel 10 → 12** on the PHP 8.3 runtime,\
   with **two-factor authentication** (TOTP · recovery codes) for owner and PM accounts, immediate lock-out on deactivation, remote "sign out" and IP-pinned desktop refresh tokens,\
-  and public reviews no longer leak booking UUIDs nor profile PATCH allow mass assignment
+  and public reviews no longer leak booking UUIDs nor profile PATCH allow mass assignment.\
+  In 2026.12 the main and image servers' RDS connections moved to **TLS with server certificate verification** (AWS RDS public CA bundle), deployed to production
 
 ### Making the server authoritative for prices, order gates and payments (delivery · booking) `server` `app` `console` `web`
 
@@ -160,7 +161,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   In 2026.12 the inbox took the **shape of a mail program** (mail rows, collapsed threads, new mail, reply-all, forward), and a send that drops without a response is **retried with the same idempotency key**, so nothing goes out twice.\
   To draw original mail without a web view the server **sanitizes the HTML with allowlists** and pre-fetches external images behind signed links\
   (pinned to the resolved public IP, no redirects, tracking pixels dropped — **SSRF blocked**).\
-  Access is filtered by **per-source team assignment**, and AI classification and summaries fall back from Claude to Gemini on failure
+  Access is filtered by **per-source team assignment**, and AI classification and summaries fall back from Claude to Gemini on failure.\
+  Console phase 1 (2026.12) made the default view **sales inquiries · mine + unassigned** and added "take it", manual entry and title · body · quote search,\
+  and if the inquiry mailbox receives nothing for over four weekday hours a Slack alert fires, catching **collection that stops silently**
 
 ### Overseas travel-agency discovery pipeline (2026.09) `server` `console`
 
@@ -237,7 +240,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   On phones, tables become card lists with bottom tabs and filter sheets
 - **Evidence** — The desktop app has been the internal operations tool since 2026.11 (tray badge and OS notifications from a 30-second pulse, launch at login);\
   in 2026.12 the staff mobile app (`com.korehalal.erp`) had its **first production release** — the server sends **FCM every minute** for bookings, inquiries, chats, schedules and the halal map, sums up tomorrow's schedule at 18:00, and a tap opens the right screen.\
-  Found and fixed **iOS losing APNs registration** when Firebase was initialized from Dart
+  Found and fixed **iOS losing APNs registration** when Firebase was initialized from Dart.\
+  The apps send a version header so the server tracks **which version each staff member runs** and weekly adoption, and apps left open for days check for a new version every hour.\
+  macOS, staff mobile and download-site releases became **one command**, removing an ordering trap where a later build reverted the earlier build's `version.json`, and the download site shows an install QR per phone type
 
 ### Korehalal Village — a 3D web space of Korean landmarks (2026.11) `server` `console` `app` `web`
 
@@ -272,7 +277,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   the **winter snow forecast** (12 spots and winter festivals) is live, and cherry blossom and autumn foliage 2027 pages are ready to open on their dates.\
   All of them have five languages (Arabic RTL), crawler-readable bodies and OG, and the console handles adding events and titles and reviewing AI drafts.\
   In 2026.12 the user web got per-language URLs (`?lang`), self canonicals and hreflang so **each of the five languages is indexed separately**,\
-  and desktop 0.1.0 lets operators edit an event's content and map location and preview it before publishing — **edited fields are locked** so re-collection and translation don't overwrite them
+  and desktop 0.1.0 lets operators edit an event's content and map location and preview it before publishing — **edited fields are locked** so re-collection and translation don't overwrite them.\
+  Found and fixed Firebase Hosting rewriting the Googlebot UA so **Googlebot never got the crawler body**, and bots now get **503 + Retry-After** instead of an empty page when the API is throttled
 
 ### Halal map · place directory pipeline `server` `web` `app` `console`
 
@@ -453,7 +459,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 
 # 🌟 Personal projects (solo)
 
-> Planning, design, development and release all done alone. **7 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. In 2026.12 the "other apps" screen, PostHog, shared edge-function modules and CI that each app had copied moved into a shared `joon_app_kit` package and reusable workflows, and to meet a Google Play requirement (2027.04) **zero-tap sign-in restore on a new Android device** (Credential Manager Restore Credentials + a WebAuthn server function) shipped in Color of Days, Time with Me, Yeowun and Gilmok. The marketing automation that promotes the apps is listed separately at the end.
+> Planning, design, development and release all done alone. **8 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. In 2026.12 the "other apps" screen, PostHog, shared edge-function modules and CI that each app had copied moved into a shared `joon_app_kit` package and reusable workflows, and to meet a Google Play requirement (2027.04) **zero-tap sign-in restore on a new Android device** (Credential Manager Restore Credentials + a WebAuthn server function) shipped in Color of Days, Time with Me, Yeowun and Gilmok. The same month **AI connection** (MCP + OAuth) shipped in Color of Days, Time with Me, Discard and Almost — Claude, ChatGPT and Gemini can query and add records; a stateless gateway (Cloudflare Pages) forwards requests to each app's function, a connection is approved by **entering the code shown in the AI into the phone app** (valid 10 minutes), and deleting an account removes connection keys and audit records too. The marketing automation that promotes the apps is listed separately at the end.
 
 ---
 
@@ -485,7 +491,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   A second Play rejection over health data was answered by dropping the Health Connect history permission to the minimum scope, and the AI recap moved from Gemini's free tier to the **Claude API** (October 2026).\
   2.4.1 suggests a daily reminder after the first entry and moved account deletion to an Edge Function that **revokes the Apple token and deletes photos and the account in one go**.\
   2.4.2 added holidays, season (day length) and weather (NASA POWER) to "Patterns found" — weather is opt-in, sends only an approximate location **rounded to a 0.5° grid**, and keeps only the grid on the device (the raw coordinates are discarded; turning it off clears the cache).\
-  2.4.3 (2026.11) restricts the notification Edge Functions to **internal calls only** and removes unused SDKs and ATS exceptions
+  2.4.3 (2026.11) restricts the notification Edge Functions to **internal calls only** and removes unused SDKs and ATS exceptions.\
+  2.5.0 (2026.12) shipped AI connection (query records and log today's color from an AI) and the year's color on Home and Settings
 
 ---
 
@@ -510,7 +517,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Event search, a space-wide photo album, event photos, date polls and comment @mentions with push rolled out through **Remote Config**, and invite previews with an Android install-referrer handoff carry an invite across the install.\
   1.3.0 (October 2026) lets users link and unlink Google and Apple accounts on an existing account, revokes the Apple token on deletion (Edge Function),\
   and raised small text such as anniversary counters and tags to **4.5:1 contrast**; 1.3.2 adds a one-line weather summary for the day to event details (NASA POWER).\
-  1.3.3 (2026.11) adds a secret check to the notices webhook, pins `search_path` on trigger functions and removes the iOS ATS exception
+  1.3.3 (2026.11) adds a secret check to the notices webhook, pins `search_path` on trigger functions and removes the iOS ATS exception.\
+  1.5.0 (2026.12) shipped AI connection (query a space's schedule and add events from an AI) and shareable year-in-review cards
 
 ---
 
@@ -606,7 +614,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Subject cutouts run on-device (Vision / ML Kit), so photos aren't sent anywhere to be processed
 - **Evidence** — **132 unit and migration tests** covering sync, domain rules and schema upgrades.\
   1.1.0 added a "storage room" for things you still own, usage logging, **cost per day** and rebuy detection, gift and repair events, and four languages with currency from the device region.\
-  1.2.0 (2026.11) lets Home flip back through past months and the museum through one year's gallery at a time, and numbers exhibits by the date things were let go
+  1.2.0 (2026.11) lets Home flip back through past months and the museum through one year's gallery at a time, and numbers exhibits by the date things were let go.\
+  1.3.0 (2026.12) shipped AI connection (query records and stats and add new ones from an AI) and year-in-review cards in story and feed formats
 
 ---
 
@@ -632,7 +641,37 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   **111 Flutter tests**, including one that checks the in-app catalog against the server seed.\
   Goal event history and a "patterns of giving up" screen, motive × outcome analysis, median time-to-start (**Kaplan–Meier**), and a shareable year-recap card.\
   1.0.2 added example chips for writing a first goal right away and a reminder that asks again the next day when a check-in is missed.\
-  1.0.4 (2026.11) centers the list screens at a 640dp width on unfolded foldables and tablets, and revokes execute permission on the test-purchase RPC in the database while the shop is closed
+  1.0.4 (2026.11) centers the list screens at a 640dp width on unfolded foldables and tablets, and revokes execute permission on the test-purchase RPC in the database while the shop is closed.\
+  1.1.0 (2026.12) shipped AI connection (check and add goals from an AI), a year-end recap card and a shorter first-goal sheet with New Year's resolution examples
+
+---
+
+## Munjang — collect, highlight and share sentences from books
+
+| Item | Details |
+| --- | --- |
+| Period | 2026.11 – present |
+| Platform | iOS · Android (Flutter, live) · [App Store](https://apps.apple.com/app/id6834475790) · [Google Play](https://play.google.com/store/apps/details?id=com.joondev.munjanggyeot) · [Website](https://apps.joon.is-a.dev/munjang-gyeot/) |
+| Main tech | Flutter · Riverpod · go_router · Drift (SQLite) · Supabase (Postgres · RLS · Storage · Edge Functions) · Firebase RTDB · Apple Vision / ML Kit OCR · PostHog |
+
+> Photograph a book page and highlight a line, and the sentence is turned into text — then connected to other readers of the same book, local bookstores and reading clubs
+
+- **Problem** — Photos of book pages are hard to find again and copying lines by hand is tedious.\
+  Save a sentence with **a single highlight stroke**, and use sentences to find people with similar taste
+- **Engineering Challenge** — Deciding **which words a finger stroke covered** and grouping them into sentences,\
+  keeping the user's edited sentences when candidates are recomputed on every erase and undo,\
+  and producing image variants (WebP) within the free-plan Edge Function's **2-second CPU limit per request**
+- **Design Decision** — OCR calls iOS **Apple Vision** and Android **ML Kit's bundled Korean model** through one platform channel instead of a plugin, so it works offline on first launch, and recognized text is never stored.\
+  Sample points inside each word box select the word when a highlighter stroke covers **40% or more**; only the same line, or the next line within 1.5 seconds, joins one sentence.\
+  Strokes are stored as 0–10000 integers, with simplification, horizontal snapping and edit history (200 steps) in a pure Dart package,\
+  and the rule that merges candidates with the user's edited list is a pure function too — **edited sentences stay and deleted candidates never come back**.\
+  Drafts are saved to Drift on every change and publishing goes through an upload queue, so **posting works offline**;\
+  measurement showed image variants ran too close to the limit, so they're **split across two workers**.\
+  1:1 chat keeps rooms in Supabase as the source of truth and messages in Firebase RTDB, with a Firebase custom token issued from the Supabase session
+- **Evidence** — 1.1.0 (2026.12) **released on the App Store and Google Play**.\
+  Highlighter, marker and colored pencil (multiply blending · spotlight), sources attached via book search (ISBN-13 verified), three visibility levels, feed, explore and per-sentence collecting,\
+  an independent-bookstore map, reading-club applications and 1:1 chat with organizers, location and device data stripped from photos before upload, and blocking after a report.\
+  User text such as sentences and notes never goes into logs or analytics events
 
 ---
 
@@ -662,7 +701,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   then rule versions R1 to R3, each change published with its effective date — matching only current-term pledges, excluding withdrawn bills, counting a by-election term from its election day.\
   LLM review has Claude and Codex check independently and **applies only what they agree on**, sending disagreements to a human list; when Gemini's daily quota runs out, Claude carries on.\
   Human review marks are never overwritten by re-matching or re-parsing, and crawler prefetches that burned through function CPU were handled with CDN caching and blocking training crawlers.\
-  Evidence for procurement in a first year in office now notes whether the same project was announced before the official took office, separating **projects prepared under the predecessor**
+  Evidence for procurement in a first year in office now notes whether the same project was announced before the official took office, separating **projects prepared under the predecessor**.\
+  In 2026.12 a **weekly issue** (published weekly, with Article structured data and sitemap) and an email-confirmed newsletter signup opened,\
+  and the privacy policy gained overseas transfer, deletion and rights sections, with signup closed whenever the subscriber database location isn't set
 
 ---
 

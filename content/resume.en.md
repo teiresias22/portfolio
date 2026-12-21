@@ -97,6 +97,7 @@ description: Cross-platform developer working across mobile, web and backend —
 | [Pick and Go](https://apps.joon.is-a.dev/pick-and-go/) — random trip courses you can actually reach | 2026.06 – | Live | Flutter · Riverpod · Neon · gamification |
 | [Discard](https://apps.joon.is-a.dev/discard/) — a museum of the things I let go | 2026.10 – | Live | Flutter · Drift · Neon (Data API · Storage · Functions) · Firebase Auth/App Check · Vision/ML Kit cutouts · home_widget |
 | [Almost](https://apps.joon.is-a.dev/almost/) — a graveyard for things you almost did | 2026.10 – | Live | Flutter · CustomPainter scenes · Neon (Postgres RLS · triggers · RPC) · Firebase Auth · 4 languages |
+| [Munjang](https://apps.joon.is-a.dev/munjang-gyeot/) — collect, highlight and share sentences from books | 2026.11 – | Live | Flutter · Drift · Supabase (RLS · Edge Functions) · Firebase RTDB chat · Apple Vision/ML Kit on-device OCR |
 | [joon-dev web](https://apps.joon.is-a.dev/) — personal project hub | 2026.07 – | Live | pnpm monorepo · Vite/Next.js · Firebase Hosting · GitHub Actions |
 | [Pulse](https://pulse.joon.is-a.dev) — rewind earthquakes, weather hazards, rocket launches and satellite orbits on a 3D globe ([GitHub](https://github.com/teiresias22/pulse)) | 2026.10 – | Live (web) | React 19 · TypeScript · globe.gl (WebGL) · satellite.js (TLE orbits) · USGS · NASA EONET · NOAA · CelesTrak · iNaturalist · GitHub Pages |
 | Multi-app marketing automation — separate system for promoting my own apps | 2026.04 – | Running | Claude Agent SDK · Supabase pg_cron · Threads/Instagram Graph API · attribution tracking · app metrics collection |
@@ -107,7 +108,7 @@ description: Cross-platform developer working across mobile, web and backend —
 
 ### Core
 
-- **Flutter / Dart** — 7 apps live, shipping to iOS, Android and Web (home_widget · WidgetKit home/lock-screen widgets, local_auth biometrics, app_links deep links, screen-reader accessibility with Tooltip · Semantics)
+- **Flutter / Dart** — 8 apps live, shipping to iOS, Android and Web (home_widget · WidgetKit home/lock-screen widgets, local_auth biometrics, app_links deep links, screen-reader accessibility with Tooltip · Semantics)
 - **Riverpod · Freezed** (hooks_riverpod · riverpod_generator) — state management and immutable-model code generation
 - **React 19 · TypeScript** — MVVM-layered SPAs (Zustand · Tailwind CSS 4 · Zod · Next.js 16), **Flutter Web** admin platform — ARIA accessibility, Arabic RTL, **Jest · Vitest** unit tests
 - **Supabase** — PostgreSQL · Auth · RLS · Storage · Edge Functions · PostGIS
@@ -141,6 +142,7 @@ description: Cross-platform developer working across mobile, web and backend —
 - **LLM judging routines** — a prefilter that only sends the model questions worth asking, plus **server-side re-verification of the model's evidence** (checking that quotes actually appear in the collected text — hallucination detection); on-demand Google Cloud Translation
 - **LLM cross-checking** — two models (Claude · Codex) review the same verdict independently and **only agreements are applied**; a person checks only the disagreements, with precision measured against a gold sample
 - **Claude API · Google Gemini AI** (badges · recaps, with model fallback when a quota runs out) · **PostHog · GA4 · Microsoft Clarity**
+- **MCP connectors · OAuth** — a stateless gateway (Cloudflare Pages) and per-app authorization servers let four personal apps be used from Claude, ChatGPT and Gemini, with each connection approved by code in the phone app
 
 ### Marketing automation (separate system for promoting my own apps)
 

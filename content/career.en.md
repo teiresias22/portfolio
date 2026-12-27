@@ -225,7 +225,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   and a **tour operations board** replaced the spreadsheet (guides, vehicles, hotels and restaurants per group with overlapping dates, deadline warnings, payment status).\
   The quote builder grew per-item margins, a PDF currency choice (KRW · USD · EUR · SGD), a **quote history** saved on every change (restore an old version or start a new quote from it),\
   per-line "VAT excluded" and **staff-lodging margin split out** (2026.11),\
-  and quote documents can be **issued in parts**, choosing which of lodging, meals, transport, tours and options to include (a part suffix on the number and its own revision)
+  and quote documents can be **issued in parts**, choosing which of lodging, meals, transport, tours and options to include (a part suffix on the number and its own revision).\
+  In 2026.12, following feedback on quoting, added a way to **start from a price × quantity sheet and build the itinerary later** — issuing is blocked until the itinerary is set, and an AI drafts it in a queued job.\
+  Also added per-person price tables by hotel, room type and group size, formulas inside cells (saved with the result), and separate desktop windows for viewing quotes side by side
 
 ### Internal operations apps — one console codebase for desktop and mobile (2026.11 – 12) `console` `server`
 
@@ -321,7 +323,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - `console` three-role permissions for Provider · Place Provider · Admin (set-based `roles[]` checks, rebuilt as a department → ability table in 2026.10), `web` one-way MVVM layering (pages → viewmodels → repositories → api → stores)
 - Coupons, group departures, date-range exceptions (holiday closures, special prices, temporary openings), recurring closures (every other week, Nth week of the month, fixed dates — enforced by the server at booking time) and add-on options; real-time airport board, prayer times and Qibla correction; on-demand translation, contribution badges and a recommendation engine (Final Score)
 - **Halal barcode scanner** — on-device OCR (Vision / ML Kit) + a local HACCP mirror and a three-level verdict engine (a related verdict method is under patent application); ingredient review moved from a Notion queue to a console "Halal scanner review" screen (2026.11),\
-  live in app 2.2.17 (2026.12) — a cropped ingredient label never gets "suitable" and is re-read with the photo rotated, and the KMF certification list grew from 4,530 to **5,705 products**
+  live in app 2.2.17 (2026.12) — a cropped ingredient label never gets "suitable" and is re-read with the photo rotated, and the KMF certification list grew from 4,530 to **5,705 products**.\
+  Product names and report numbers re-read by AI are **saved only if they appear in the text the device read**, which blocks invented values, and editing the ingredient dictionary in the console previews the impact and re-judges the affected products (2026.12)
 - 5 languages plus Arabic RTL, **293 hard-coded strings localized**, **100 icon-only controls made accessible**, SEO · GEO (JSON-LD · `llms.txt`)
 - User-web image performance (2026.12) — an **on-demand WebP resizer** (Lambda, original URLs unchanged) as a second CloudFront origin with srcset, and only 3 collapsed description images drawn,\
   cut product-detail image transfer from **14.6 MB to 593 KB** (prod Lighthouse mobile, median of 3)
@@ -518,7 +521,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   1.3.0 (October 2026) lets users link and unlink Google and Apple accounts on an existing account, revokes the Apple token on deletion (Edge Function),\
   and raised small text such as anniversary counters and tags to **4.5:1 contrast**; 1.3.2 adds a one-line weather summary for the day to event details (NASA POWER).\
   1.3.3 (2026.11) adds a secret check to the notices webhook, pins `search_path` on trigger functions and removes the iOS ATS exception.\
-  1.5.0 (2026.12) shipped AI connection (query a space's schedule and add events from an AI) and shareable year-in-review cards
+  1.5.0 (2026.12) shipped AI connection (query a space's schedule and add events from an AI) and shareable year-in-review cards.\
+  1.5.1 (2026.12) added an invite banner for spaces with only one member, and tapping an event notification opens the home calendar on that date
 
 ---
 
@@ -563,7 +567,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — Live on the App Store and Google Play; users' maps hold up to **2,798 markers** on a single map (8,002 in total)\
   and render **without slowdown**.\
   Four languages, search across all maps, KML · GeoJSON · CSV export with backup and merge-restore, GPX · KML · KMZ import, marker photos, smart collections and trip mode, iOS and Android home widgets, and read-only map share links (**348 tests**).\
-  1.0.7 and 1.0.8 (October 2026) fixed offline font-download and splash crashes, and a same-day hotfix for the Android start-up crash the AGP 9 move introduced (R8 strict mode × WorkManager)
+  1.0.7 and 1.0.8 (October 2026) fixed offline font-download and splash crashes, and a same-day hotfix for the Android start-up crash the AGP 9 move introduced (R8 strict mode × WorkManager).\
+  1.0.13 (2026.12) imports place-list links shared from other apps (Android) and KML, KMZ and GPX files opened directly in Gilmok
 
 ---
 
@@ -590,7 +595,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   and are shown only when the ride home is verified by chaining two stations' timetables — **never marked safe when unverified** (Daegu first, rolled out via Remote Config).\
   1.2.1 (October 2026) snapshots the course timetable at check-in and searches undecided stops in a map app;\
   coordinates, search terms and raw responses were removed from logs, and account deletion revokes the Apple token.\
-  1.2.4 adds a rain-forecast hint to trip settings (KMA short-term forecast, behind a Remote Config switch) and a reminder on the eve of public holidays
+  1.2.4 adds a rain-forecast hint to trip settings (KMA short-term forecast, behind a Remote Config switch) and a reminder on the eve of public holidays.\
+  1.2.7 (2026.12) shipped **couple invite links** that open the connect screen with the code filled in
 
 ---
 
@@ -671,7 +677,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 - **Evidence** — 1.1.0 (2026.12) **released on the App Store and Google Play**.\
   Highlighter, marker and colored pencil (multiply blending · spotlight), sources attached via book search (ISBN-13 verified), three visibility levels, feed, explore and per-sentence collecting,\
   an independent-bookstore map, reading-club applications and 1:1 chat with organizers, location and device data stripped from photos before upload, and blocking after a report.\
-  User text such as sentences and notes never goes into logs or analytics events
+  User text such as sentences and notes never goes into logs or analytics events.\
+  1.1.1 (2026.12) shipped zero-tap sign-in restore on new Android devices
 
 ---
 
@@ -703,7 +710,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Human review marks are never overwritten by re-matching or re-parsing, and crawler prefetches that burned through function CPU were handled with CDN caching and blocking training crawlers.\
   Evidence for procurement in a first year in office now notes whether the same project was announced before the official took office, separating **projects prepared under the predecessor**.\
   In 2026.12 a **weekly issue** (published weekly, with Article structured data and sitemap) and an email-confirmed newsletter signup opened,\
-  and the privacy policy gained overseas transfer, deletion and rights sections, with signup closed whenever the subscriber database location isn't set
+  and the privacy policy gained overseas transfer, deletion and rights sections, with signup closed whenever the subscriber database location isn't set.\
+  Issue text then moved into the database so **corrections no longer need a site redeploy** (with a revision history and RSS), and a (subscriber, issue) primary key keeps newsletter delivery to **one email per issue**.\
+  Found that a by-election not yet held had appeared early in the election commission's list and **dropped 227 incumbents**; only elections whose voting day has passed now count, and anyone wrongly dropped is restored
 
 ---
 

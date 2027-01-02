@@ -142,7 +142,7 @@ description: Cross-platform developer working across mobile, web and backend —
 - **LLM judging routines** — a prefilter that only sends the model questions worth asking, plus **server-side re-verification of the model's evidence** (checking that quotes actually appear in the collected text — hallucination detection); on-demand Google Cloud Translation
 - **LLM cross-checking** — two models (Claude · Codex) review the same verdict independently and **only agreements are applied**; a person checks only the disagreements, with precision measured against a gold sample
 - **Claude API · Google Gemini AI** (badges · recaps, with model fallback when a quota runs out) · **PostHog · GA4 · Microsoft Clarity**
-- **MCP connectors · OAuth** — a stateless gateway (Cloudflare Pages) and per-app authorization servers let four personal apps be used from Claude, ChatGPT and Gemini, with each connection approved by code in the phone app
+- **MCP connectors · OAuth** — a stateless gateway (Cloudflare Pages) and per-app authorization servers let four personal apps be used from Claude, ChatGPT and Gemini, with each connection approved by code in the phone app; for the company's internal console, deployed **12 read-only query tools** that follow each staff member's permissions and mask contact details (2026.12)
 
 ### Marketing automation (separate system for promoting my own apps)
 

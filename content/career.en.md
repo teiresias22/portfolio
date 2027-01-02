@@ -76,7 +76,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   The payment switch **removed the PayPal secret** from the app and web, and also closed reuse of one transaction ID, paid bookings completing as zero-amount, and an app approval return URL that sent users to a third-party domain.\
   Later I found the `web/*` responses behind the guest booking form were **handing out the live PayPal client_secret** and removed it from them.\
   In 2026.12 a **price-currency contract** put a currency on every amount object, so clients draw the symbol only from the response currency (no fallback to the user's currency or a guessed KRW — the bug that put "US$" on unconverted won amounts),\
-  the discounted price comes from one server field (`discounted_price`), and booking lists use the **currency and rate snapshot taken at booking time** like the detail page (they had been re-converted at today's rate, so list and detail amounts disagreed)
+  the discounted price comes from one server field (`discounted_price`), and booking lists use the **currency and rate snapshot taken at booking time** like the detail page (they had been re-converted at today's rate, so list and detail amounts disagreed).\
+  Delivery now runs order → **confirmation by the operations team** → payment (auto-expiring after 15 minutes without confirmation or 20 without payment), so nobody pays for an order that can't be taken
 
 ### Cutting AWS infrastructure cost (2026.11) `server`
 
@@ -181,7 +182,10 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   dropping the "search at least twice" instruction fell to 3, showing most of the performance came from **the prompt's search instruction**.\
   In 2026.10 a **pioneering track** for Muslim-market agencies that don't sell Korea yet was linked to email guessing and verification → export to an outside sequencing tool (CSV formula injection blocked) → reply import,\
   and a **recall diagnosis** splitting buyers who came in another way into 7 buckets of where the pipeline missed them led to a LinkedIn track for agencies without a website.\
-  In 2026.12 **10 more markets** were added — Muslim-majority Iraq, Lebanon, Kyrgyzstan, Tajikistan and the Maldives, and Germany, Austria, Switzerland, the Netherlands and Belgium in Europe (Russian copy for Central Asia)
+  In 2026.12 **10 more markets** were added — Muslim-majority Iraq, Lebanon, Kyrgyzstan, Tajikistan and the Maldives, and Germany, Austria, Switzerland, the Netherlands and Belgium in Europe (Russian copy for Central Asia).\
+  Agencies with no official list, or missing from one, are filled in from travel-agency entries in **OpenStreetMap** (name, website, contacts) — starting with 35 countries and growing to **72 countries and regions** with Muslim-majority, Gulf and other Asian markets, each collected separately,\
+  merged into one agency when the website domain matches, filling only blanks and never overwriting official or hand-entered values. When a free public server refuses, collection moves on to two others.\
+  In 2026.12 found and fixed runs recorded as successful after partial results, which left **about 12,400 places in 29 countries missing with no retry**, and Hong Kong never being collected because of a country-level condition
 
 ### Rebuilding staff permissions (2026.10) `server` `console` `app`
 
@@ -227,7 +231,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   per-line "VAT excluded" and **staff-lodging margin split out** (2026.11),\
   and quote documents can be **issued in parts**, choosing which of lodging, meals, transport, tours and options to include (a part suffix on the number and its own revision).\
   In 2026.12, following feedback on quoting, added a way to **start from a price × quantity sheet and build the itinerary later** — issuing is blocked until the itinerary is set, and an AI drafts it in a queued job.\
-  Also added per-person price tables by hotel, room type and group size, formulas inside cells (saved with the result), and separate desktop windows for viewing quotes side by side
+  Also added per-person price tables by hotel, room type and group size, formulas inside cells (saved with the result), and separate desktop windows for viewing quotes side by side.\
+  Desktop 0.1.4 (2026.12) added hotels with hand-picked nights, vehicles and guides per party-size tier and per-day options; quote documents can split amounts by land and hotel or by day and item, and the **per-person price before and after rounding** is shown before issuing.\
+  The server stops older app versions from overwriting a quote saved in the new screen
 
 ### Internal operations apps — one console codebase for desktop and mobile (2026.11 – 12) `console` `server`
 
@@ -245,6 +251,18 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   Found and fixed **iOS losing APNs registration** when Firebase was initialized from Dart.\
   The apps send a version header so the server tracks **which version each staff member runs** and weekly adoption, and apps left open for days check for a new version every hour.\
   macOS, staff mobile and download-site releases became **one command**, removing an ordering trap where a later build reverted the earlier build's `version.json`, and the download site shows an install QR per phone type
+
+### AI connection for the internal console — read-only MCP + OAuth (2026.12) `server` `console`
+
+- **Problem** — Let staff ask about bookings, inquiries and schedules from the AI tools they already use,\
+  while each person sees **only what their console permissions allow**
+- **Engineering Challenge** — Customer contact details must not leave for an outside AI, text written by customers can hide instructions an AI might follow,\
+  and the existing login (Sanctum) and OAuth (Passport) **clash on method names** in a single user model
+- **Design Decision** — The MCP endpoint lives in the existing backend with no separate server, and OAuth is split off into its own authentication-only model and guards.\
+  A connection is approved with a **one-time code** from the console login plus a consent screen (PKCE), and redirect addresses are limited to an allowlist.\
+  Each tool picks the fields it sends, emails, phone numbers, passport numbers and UUIDs are **masked once more in a shared final step**, and text written by outsiders is marked as such
+- **Evidence** — **12 query tools** are live in production and open to **all staff**, covering tour bookings, customer chats, the unified inbox, the calendar, halal reviews, the weekend feed and the blog pipeline — **read-only** for now; writing, editing or sending from an AI is not open yet.\
+  Desktop 0.1.4 has a screen with setup steps, my connections and disconnect. Both reads and refusals go to the audit log
 
 ### Korehalal Village — a 3D web space of Korean landmarks (2026.11) `server` `console` `app` `web`
 
@@ -280,7 +298,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   All of them have five languages (Arabic RTL), crawler-readable bodies and OG, and the console handles adding events and titles and reviewing AI drafts.\
   In 2026.12 the user web got per-language URLs (`?lang`), self canonicals and hreflang so **each of the five languages is indexed separately**,\
   and desktop 0.1.0 lets operators edit an event's content and map location and preview it before publishing — **edited fields are locked** so re-collection and translation don't overwrite them.\
-  Found and fixed Firebase Hosting rewriting the Googlebot UA so **Googlebot never got the crawler body**, and bots now get **503 + Retry-After** instead of an empty page when the API is throttled
+  Found and fixed Firebase Hosting rewriting the Googlebot UA so **Googlebot never got the crawler body**, and bots now get **503 + Retry-After** instead of an empty page when the API is throttled.\
+  Published **five English landing pages** from the halal map data (halal food in Seoul, Busan and Jeju, prayer rooms, Muslim-friendly tours); these and six main pages such as home and the halal map get their HTML at build time, so bots that don't run JavaScript can read them (2026.12)
 
 ### Halal map · place directory pipeline `server` `web` `app` `console`
 
@@ -330,7 +349,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   cut product-detail image transfer from **14.6 MB to 593 KB** (prod Lighthouse mobile, median of 3)
 - Analytics dashboard (8 calls → 1 aggregate endpoint, comparing iOS, Android, three websites and Village side by side), PostHog · Clarity · GA4 payment-funnel tracking (booking and delivery order uuids masked out of URL properties)
 - Travel quote builder (price snapshots · PDF · arrangement checks and deposit, interim and balance payment records), segmented push campaigns (900-second CLI dispatch), blog draft pipeline (only a human publishes)
-- App stability (Korean IME duplicate-character bug → `reactive_forms` rewrite, Crashlytics non-fatal demotion, login tokens moved to device-only secure storage, a fatal crash from closing the PayPal sheet twice), Flutter 3.47 · Kotlin 2.3 · R8, deploy guards and multi-channel Slack alerts,\
+- App stability (Korean IME duplicate-character bug → `reactive_forms` rewrite, Crashlytics non-fatal demotion, login tokens moved to device-only secure storage, a fatal crash from closing the PayPal sheet twice, and in 2.3.1 seven photo spots that decoded at original size now decode at display size to save memory), Flutter 3.47 · Kotlin 2.3 · R8, deploy guards and multi-channel Slack alerts,\
   and **upload scripts** for TestFlight (App Store Connect API key) and Google Play (fastlane supply)
 - Over-engineering cleanup (2026.10 – 11) — 56 duplicates across app, console and web moved to shared helpers; on the server 60 legacy routes and 12 route-less controllers retired, **8,028 lines** of dead code and unused dependencies deleted and 35 duplicated test pairs merged.\
   In 2026.12 the currency, booking/payment status, network error handling, token refresh and shared models that the app and console each kept moved into one Dart package, `korehalal_core`
@@ -462,7 +481,7 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
 
 # 🌟 Personal projects (solo)
 
-> Planning, design, development and release all done alone. **8 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. In 2026.12 the "other apps" screen, PostHog, shared edge-function modules and CI that each app had copied moved into a shared `joon_app_kit` package and reusable workflows, and to meet a Google Play requirement (2027.04) **zero-tap sign-in restore on a new Android device** (Credential Manager Restore Credentials + a WebAuthn server function) shipped in Color of Days, Time with Me, Yeowun and Gilmok. The same month **AI connection** (MCP + OAuth) shipped in Color of Days, Time with Me, Discard and Almost — Claude, ChatGPT and Gemini can query and add records; a stateless gateway (Cloudflare Pages) forwards requests to each app's function, a connection is approved by **entering the code shown in the AI into the phone app** (valid 10 minutes), and deleting an account removes connection keys and audit records too. The marketing automation that promotes the apps is listed separately at the end.
+> Planning, design, development and release all done alone. **8 apps are live on the App Store and Google Play**. I care less about the number of apps than about **keeping many apps maintainable by one person** — landing pages and terms are generated and deployed from the `joon-dev` monorepo, one tag push ships iOS and Android together, and store screenshots, App Store header images, Play graphics and preview videos are generated by script in four languages (ko · en · es · ja) from per-language demo data. In 2026.12 the "other apps" screen, PostHog, shared edge-function modules and CI that each app had copied moved into a shared `joon_app_kit` package and reusable workflows, and to meet a Google Play requirement (2027.04) **zero-tap sign-in restore on a new Android device** (Credential Manager Restore Credentials + a WebAuthn server function) shipped in Color of Days, Time with Me, Yeowun and Gilmok. The same month **AI connection** (MCP + OAuth) shipped in Color of Days, Time with Me, Discard and Almost — Claude, ChatGPT and Gemini can query and add records; a stateless gateway (Cloudflare Pages) forwards requests to each app's function, a connection is approved by **entering the code shown in the AI into the phone app** (valid 10 minutes), and deleting an account removes connection keys and audit records too. A fix in the shared module, deployed to all four apps' servers, claims the idempotency key atomically before running, so simultaneous identical requests are saved only once. The marketing automation that promotes the apps is listed separately at the end.
 
 ---
 
@@ -495,7 +514,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   2.4.1 suggests a daily reminder after the first entry and moved account deletion to an Edge Function that **revokes the Apple token and deletes photos and the account in one go**.\
   2.4.2 added holidays, season (day length) and weather (NASA POWER) to "Patterns found" — weather is opt-in, sends only an approximate location **rounded to a 0.5° grid**, and keeps only the grid on the device (the raw coordinates are discarded; turning it off clears the cache).\
   2.4.3 (2026.11) restricts the notification Edge Functions to **internal calls only** and removes unused SDKs and ATS exceptions.\
-  2.5.0 (2026.12) shipped AI connection (query records and log today's color from an AI) and the year's color on Home and Settings
+  2.5.0 (2026.12) shipped AI connection (query records and log today's color from an AI) and the year's color on Home and Settings.\
+  2.6.0 (2026.12) exports the year's colors as an **A3 print PDF or high-resolution image** (the full year on one sheet, or only the days recorded)
 
 ---
 
@@ -522,7 +542,9 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   and raised small text such as anniversary counters and tags to **4.5:1 contrast**; 1.3.2 adds a one-line weather summary for the day to event details (NASA POWER).\
   1.3.3 (2026.11) adds a secret check to the notices webhook, pins `search_path` on trigger functions and removes the iOS ATS exception.\
   1.5.0 (2026.12) shipped AI connection (query a space's schedule and add events from an AI) and shareable year-in-review cards.\
-  1.5.1 (2026.12) added an invite banner for spaces with only one member, and tapping an event notification opens the home calendar on that date
+  1.5.1 (2026.12) added an invite banner for spaces with only one member, and tapping an event notification opens the home calendar on that date.\
+  In 2026.12 RLS and column permissions were tightened so users **can't read others' push tokens or spaces they haven't joined**, and joining goes only through a server function — the minimum app version was raised first so older apps wouldn't break, and the apply and rollback SQL was tested on a local Postgres before production.\
+  Google and Apple sign-in opened, and iOS 1.5.2 fixed a wrong Google sign-in return address, with a test that fails if the settings drift apart
 
 ---
 
@@ -712,7 +734,8 @@ description: Project-by-project career details of Joonhwan Jeon — problem, eng
   In 2026.12 a **weekly issue** (published weekly, with Article structured data and sitemap) and an email-confirmed newsletter signup opened,\
   and the privacy policy gained overseas transfer, deletion and rights sections, with signup closed whenever the subscriber database location isn't set.\
   Issue text then moved into the database so **corrections no longer need a site redeploy** (with a revision history and RSS), and a (subscriber, issue) primary key keeps newsletter delivery to **one email per issue**.\
-  Found that a by-election not yet held had appeared early in the election commission's list and **dropped 227 incumbents**; only elections whose voting day has passed now count, and anyone wrongly dropped is restored
+  Found that a by-election not yet held had appeared early in the election commission's list and **dropped 227 incumbents**; only elections whose voting day has passed now count, and anyone wrongly dropped is restored.\
+  Judging that tens of thousands of thin bill and pledge pages were keeping even the home page out of search, **narrowed indexing to the home page, weekly issues and member pages** (2026.12)
 
 ---
 

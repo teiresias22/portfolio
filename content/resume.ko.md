@@ -157,7 +157,7 @@ notion: 363a3015-22b8-8145-9b66-c083ecf7b661
 - **LLM 판정 루틴 설계** — 모델에게 물을 것만 골라 넘기는 프리필터 + **모델이 낸 근거를 서버가 재검증**하는 구조(인용문이 실제 수집 본문에 있는지 대조 — 환각 검출), Google Cloud Translation 온디맨드 번역
 - **LLM 교차 검수** — 두 모델(Claude · Codex)이 같은 판정을 따로 보고 **합의한 것만 반영**, 갈린 것만 사람이 확인 · 정답 표본으로 정밀도 측정
 - **Claude API · Google Gemini AI**(배지 · 회고 생성, 한도 소진 시 모델 폴백) · **PostHog · GA4 · Microsoft Clarity**
-- **MCP 커넥터 · OAuth** — 개인 앱 4개를 Claude · ChatGPT · Gemini에서 쓰도록 상태 없는 게이트웨이(Cloudflare Pages)와 앱별 인가 서버 구축, 연결은 폰 앱에서 코드로 승인
+- **MCP 커넥터 · OAuth** — 개인 앱 4개를 Claude · ChatGPT · Gemini에서 쓰도록 상태 없는 게이트웨이(Cloudflare Pages)와 앱별 인가 서버 구축, 연결은 폰 앱에서 코드로 승인, 회사 사내 콘솔에는 직원 권한만큼만 보이고 연락처를 가리는 **읽기 전용 조회 도구 12개** 배포(2026.12)
 
 ### 마케팅 자동화 (자체 앱 홍보용 별도 시스템)
 
